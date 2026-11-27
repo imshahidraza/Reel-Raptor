@@ -48,7 +48,7 @@ winget install Gyan.FFmpeg
 2. Get Reel Raptor into a short folder that stays put (long folder paths stop the speech model from loading):
 
 ```powershell
-git clone https://github.com/imshahidraza/reel-raptor C:\reelraptor
+git clone https://github.com/imshahidraza/Reel-Raptor C:\reelraptor
 ```
 
 ```powershell
@@ -81,7 +81,7 @@ sign-in on your own computer. Keep the PowerShell window open while you use it; 
 You need Python 3.11, 3.12 or 3.13, Git and `ffmpeg` (`brew install ffmpeg` or `sudo apt install ffmpeg`).
 
 ```bash
-git clone https://github.com/imshahidraza/reel-raptor ~/reelraptor && cd ~/reelraptor
+git clone https://github.com/imshahidraza/Reel-Raptor ~/reelraptor && cd ~/reelraptor
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m studio.server

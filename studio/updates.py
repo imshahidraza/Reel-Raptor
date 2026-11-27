@@ -28,7 +28,7 @@ import httpx
 
 from . import config
 
-REPO = (config.env("REELRAPTOR_UPDATE_REPO") or "imshahidraza/reel-raptor").strip().strip("/")
+REPO = (config.env("REELRAPTOR_UPDATE_REPO") or "imshahidraza/Reel-Raptor").strip().strip("/")
 BRANCH = (config.env("REELRAPTOR_UPDATE_BRANCH") or "main").strip()
 ON = config.env("REELRAPTOR_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
 EVERY = 60
