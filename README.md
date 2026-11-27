@@ -1,86 +1,123 @@
-# PeakCut
+![Reel Raptor: Hunt. Cut. Create.](web/brand/banner.png)
 
-Turn long videos and live streams into captioned vertical clips, ready to post. Free and open source: run it on
-your own computer or server, with your own AI key.
+# Reel Raptor
 
-Paste a YouTube, Twitch or Kick link (or upload a file) and PeakCut finds the moments worth clipping, cuts them to
-9:16, adds word-by-word captions and a hook, and can post them to your connected accounts. It can also record a
-creator's live stream and clip the highlights while the stream is still running.
+Turn long videos and live streams into captioned vertical clips. Reel Raptor runs on your own computer or server,
+with your own AI key or a model on your own machine.
+
+Built on the open-source [PeakCut](https://github.com/haziqahmedqasmi/peakcut) project (MIT licence). See
+[What changed from PeakCut](#what-changed-from-peakcut) and [Credits](#credits).
 
 ## What it does
 
-- **Clips from any video.** Transcribes the audio, asks an AI which moments would hold a stranger's attention, and
-  renders each one with captions in one of three styles.
-- **Live clipping.** Records a stream into a rolling buffer and clips as it happens, using loudness, chat activity
-  and the transcript.
-- **Workspaces per creator.** Channels, clip settings, posting rules and an activity log for each creator you clip.
-- **Posting.** Connect YouTube, Instagram and TikTok in one click, then queue or auto-post finished clips, with
-  spacing and daily caps (see [DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok) for the one-time setup).
-- **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server, switch accounts on
-  (`PEAKCUT_ACCOUNTS=1`) for email or Google sign-in and an admin dashboard.
-- **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a local model through Ollama, or anything that
-  speaks the OpenAI chat format. A working AI key is needed: without one, no clips are made.
+- **Clips from videos.** Upload a file or paste a YouTube, Twitch or Kick link. The speech is written out, an AI
+  picks the moments worth watching, and each one is cut to 9:16.
+- **Captions and headlines.** Word-by-word captions, a headline on top, ready-made styles and your own.
+- **Live clipping.** Records a stream as it runs and clips it before it ends.
+- **A workspace per creator.** Channels, clip settings, posting rules and activity for each one.
+- **Posting and scheduling.** YouTube, Instagram and TikTok, through developer apps you register yourself
+  ([one-time setup](DEPLOY.md#connecting-youtube-instagram-and-tiktok)).
+- **Your choice of AI.** Gemini, OpenAI, Claude, Grok, Groq, OpenRouter and others, Ollama, LM Studio, or any
+  address that speaks the OpenAI chat format. A working AI is needed to make clips.
 
-## Quick start
+## Where this version stands
 
-You need Python 3.11 or newer and `ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On a Mac: `brew install ffmpeg`.
-On Linux: `sudo apt install ffmpeg`. PeakCut finds it by itself and tells you in the dashboard if it is missing.
+| | |
+|---|---|
+| Version | 1.0 |
+| Speech on your own machine | English and Arabic |
+| Hindi and Urdu in Roman letters (Hinglish) | Only with Gemini, which can listen to each clip |
+| Next | Hinglish speech recognition on your own machine, then a new interface in Next.js |
 
-Put PeakCut in a short folder that stays put: `C:\peakcut` on Windows, `~/peakcut` on a Mac or Linux. Not inside a
-temporary folder or an AI assistant's workspace: those get cleaned up, and on Windows a folder that deep stops the
-speech model from loading (Windows can't open files whose full path is over 260 characters). If an AI assistant
-installs it for you, it should ask you where to put it first ([AGENTS.md](AGENTS.md) tells it to).
+## Run it on Windows 11
 
-On Windows:
+1. Install the tools once. Open **PowerShell** and run these one at a time, then close PowerShell and open it again:
 
-```bash
-git clone <this repository> C:\peakcut
+```powershell
+winget install Python.Python.3.12
 ```
 
-```bash
-cd C:\peakcut
+```powershell
+winget install Git.Git
 ```
 
-On a Mac or Linux:
-
-```bash
-git clone <this repository> ~/peakcut
+```powershell
+winget install Gyan.FFmpeg
 ```
 
-```bash
-cd ~/peakcut
+2. Get Reel Raptor into a short folder that stays put (long folder paths stop the speech model from loading):
+
+```powershell
+git clone https://github.com/imshahidraza/reel-raptor C:\reelraptor
 ```
 
-```bash
-pip install -r requirements.txt
+```powershell
+cd C:\reelraptor
 ```
 
-Start the server:
+Downloaded the zip file? Unzip it to `C:\reelraptor` and run `cd C:\reelraptor` instead.
 
-```bash
-python -m studio.server
+3. Set it up once:
+
+```powershell
+py -3.12 -m venv .venv
 ```
 
-The first start downloads the speech model by itself (about 480 MB, once).
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt
+```
 
-Open http://127.0.0.1:8765. There is no sign-in: it opens straight into the dashboard. Open the **AI** page (the AI card at the bottom of the sidebar), choose
-your AI service, paste your key and press **Save and test** (see [Choose your AI](#choose-your-ai)).
+4. Start it, now and every time after:
+
+```powershell
+.venv\Scripts\python -m studio.server
+```
+
+The first start downloads the English speech model (about 480 MB). Then open http://127.0.0.1:8765. There is no
+sign-in on your own computer. Keep the PowerShell window open while you use it; `Ctrl+C` stops it.
+
+### Mac or Linux
+
+You need Python 3.11, 3.12 or 3.13, Git and `ffmpeg` (`brew install ffmpeg` or `sudo apt install ffmpeg`).
+
+```bash
+git clone https://github.com/imshahidraza/reel-raptor ~/reelraptor && cd ~/reelraptor
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m studio.server
+```
 
 ## Choose your AI
 
-PeakCut needs a chat model that can return JSON. The easy way is in the dashboard: the **AI** page. Pick the
-service, paste your key, press **Find models** to choose from the service's own list, then **Save and test**. The
-key is kept in the data folder on your machine and is never shown again.
+Open the **AI** page (the AI card at the bottom of the sidebar).
 
-If you prefer a file (or run a server), the same three things can go in `.env`. What is saved in the dashboard wins:
+### With an API key
+
+Pick the service, paste your key, press **Find models**, choose one, then **Save and test**. The key stays in the
+data folder on your machine.
+
+### With Ollama (no key)
+
+1. Install [Ollama](https://ollama.com) and download a model, for example `ollama pull qwen3:8b`. Any chat model
+   you have downloaded can be chosen.
+2. In the Ollama app, open **Settings** and raise **Context length** to about 16k. Ollama starts at
+   [4k on graphics cards under 24 GB](https://docs.ollama.com/context-length), which is too small for a transcript.
+3. On the AI page pick **Ollama**, press **Find models**, choose your model, then **Save and test**.
+
+`ollama ps` shows whether the model fits on your graphics card. If part of it runs on the processor, it is slower:
+use a smaller model or a shorter context.
+
+### Settings in a file
+
+On a server, the same choices can go in `.env`. What is saved in the dashboard wins.
 
 ```ini
-PEAKCUT_AI_PROVIDER=gemini
-PEAKCUT_AI_MODELS=gemini-2.5-flash
-PEAKCUT_AI_KEY=your-key-here
+REELRAPTOR_AI_PROVIDER=gemini
+REELRAPTOR_AI_MODELS=gemini-2.5-flash
+REELRAPTOR_AI_KEY=your-key-here
 ```
 
-| `PEAKCUT_AI_PROVIDER` | Service | Where to get a key |
+| `REELRAPTOR_AI_PROVIDER` | Service | Where to get a key |
 |---|---|---|
 | `gemini` | Google Gemini | https://aistudio.google.com/apikey |
 | `openai` | OpenAI | https://platform.openai.com/api-keys |
@@ -94,22 +131,23 @@ PEAKCUT_AI_KEY=your-key-here
 | `moonshot`, `qwen` | Kimi, Qwen | each service's own site |
 | `lmstudio` | A model on your own machine, no key | https://lmstudio.ai |
 | `ollama` | A model on your own machine, no key | https://ollama.com |
-| `custom` | Any OpenAI-compatible address: also set `PEAKCUT_AI_BASE_URL` | |
+| `custom` | Any OpenAI-compatible address: also set `REELRAPTOR_AI_BASE_URL` | |
 
-- `PEAKCUT_AI_MODELS` is the model id exactly as the service names it. Model names change often, so check the
-  service's current list. Several ids separated by commas are tried in order, which gives you a fallback.
-- A fast, inexpensive model is the right choice. A one-hour video is read in about four requests.
-- You pay the AI service directly for what you use. The **AI usage** page in the app shows how many requests and
-  tokens each video took.
-- Speech to text does not use the AI service. It runs on your own machine, so audio never leaves it.
+- `REELRAPTOR_AI_MODELS` is the model id exactly as the service names it. Several ids separated by commas are tried
+  in order.
+- You pay a cloud AI service directly for what you use. The **AI** page shows requests and tokens for each video.
+
+### What leaves your computer
+
+Speech is written out on your own machine. A cloud AI service receives text from your video, and may be sent still
+frames from it to find the face camera. Gemini can also be sent short pieces of audio, to set the cut and the
+captions. With Ollama or LM Studio the AI work stays on your computer.
 
 ### Videos in Arabic
 
-PeakCut hears English by default. To clip videos in Arabic, add the Arabic speech model once in
-**Settings → Speech models** (about 107 MB), or choose **Arabic** under Options when adding a video and PeakCut
-offers to download it. Set a creator's language on their Setup page so their live recordings use it too.
-It understands Modern Standard Arabic and everyday dialects, and the AI turns English words said in between
-back into English. Captions on the clips are in English.
+Add the Arabic speech model once in **Settings, Speech models** (about 107 MB), or choose **Arabic** under Options
+when adding a video. Set a creator's language on their Setup page so live recordings use it too. Captions on the
+clips are in English unless you pick another caption language.
 
 ## Settings
 
@@ -118,19 +156,19 @@ Everything is set through environment variables, normally in a `.env` file next 
 
 | Setting | What it is for |
 |---|---|
-| `PEAKCUT_AI_PROVIDER`, `PEAKCUT_AI_MODELS`, `PEAKCUT_AI_KEY` | The AI that picks clips and writes titles (or set it in the dashboard) |
-| `PEAKCUT_ACCOUNTS` | `1` makes everyone sign in. Use it on any server other people can reach |
+| `REELRAPTOR_AI_PROVIDER`, `REELRAPTOR_AI_MODELS`, `REELRAPTOR_AI_KEY` | The AI that picks clips and writes titles (or set it in the dashboard) |
+| `REELRAPTOR_ACCOUNTS` | `1` makes everyone sign in. Use it on any server other people can reach |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: Sign in with Google, and connecting YouTube |
-| `PEAKCUT_SMTP_*`, `PEAKCUT_MAIL_FROM` | Optional: confirmation and password emails |
-| `PEAKCUT_DATA` | Where videos, clips and the database are kept (default `./data`) |
+| `REELRAPTOR_SMTP_*`, `REELRAPTOR_MAIL_FROM` | Optional: confirmation and password emails |
+| `REELRAPTOR_DATA` | Where videos, clips and the database are kept (default `./data`) |
 
 `.env`, the `secrets/` folder and all user data are ignored by git. Keep keys there, never in the code.
 
 ## Admins
 
-This only matters with accounts switched on (`PEAKCUT_ACCOUNTS=1`); without them you are the owner and can do
+This only matters with accounts switched on (`REELRAPTOR_ACCOUNTS=1`); without them you are the owner and can do
 everything. An account is an admin only when the database says so. No email address is special in the code and no web request
-can change a role. Do it on the machine that runs PeakCut:
+can change a role. Do it on the machine that runs Reel Raptor:
 
 ```bash
 python -m studio.admin grant you@example.com
@@ -143,38 +181,27 @@ python -m studio.admin grant you@example.com
 | Part | What it is |
 |---|---|
 | `studio/` | The server: FastAPI, the clip pipeline, live recording, accounts |
-| `studio/ai.py` | The only file that talks to an AI service. Add a provider here |
-| `web/` | The pages: landing, sign-in, the app, the admin dashboard (plain HTML, CSS and JavaScript, no build step) |
+| `studio/ai.py` | The only file that talks to an AI service |
+| `web/` | The pages: landing, sign-in, the app, the admin dashboard (HTML, CSS and JavaScript, no build step) |
 | `tests/` | Tests that run against a throwaway copy of the app |
-| `deploy/`, `Dockerfile`, `docker-compose.yml` | One-server deployment with PostgreSQL and automatic HTTPS |
+| `deploy/`, `Dockerfile`, `docker-compose.yml` | One-server setup with PostgreSQL and HTTPS |
 
-Video work is done with `ffmpeg` and `yt-dlp`. Speech is transcribed with `sherpa-onnx` and NVIDIA's Parakeet
-model (English) and FastConformer Arabic model, both released by NVIDIA under the Creative Commons Attribution 4.0
-licence (CC-BY-4.0). The Arabic model was converted for sherpa-onnx with `tools/export_arabic_model.py`.
-Data is kept per user: accounts in the database (SQLite on your own computer, PostgreSQL on a server), videos and
-clips in each user's own folder. [AGENTS.md](AGENTS.md) is a short map of the code for contributors and AI coding
-assistants.
+Video work is done with `ffmpeg` and `yt-dlp`, speech with `sherpa-onnx`. [AGENTS.md](AGENTS.md) is a short map of
+the code.
 
 ## Where your videos and clips are kept
 
-Everything PeakCut keeps is in one folder: videos, clips, recordings, creators, settings and the speech model. By
-default it is the `data` folder inside PeakCut. **Settings, Storage** shows the folder and how much room its drive
-has, opens it in one click, and lets you move it to another drive: choose the new folder, and PeakCut moves
-everything there the next time it starts. If the drive is nearly full, PeakCut says so and stops taking new videos
-until there is room. (`PEAKCUT_DATA` in `.env` still works and takes priority.)
+Everything Reel Raptor keeps is in one folder: videos, clips, recordings, creators, settings and the speech model. By
+default it is the `data` folder inside Reel Raptor. **Settings, Storage** shows the folder and how much room its drive
+has, opens it in one click, and lets you move it to another drive: choose the new folder, and Reel Raptor moves
+everything there the next time it starts. If the drive is nearly full, Reel Raptor says so and stops taking new videos
+until there is room. (`REELRAPTOR_DATA` in `.env` still works and takes priority.)
 
 ## Updating
 
-With a git install, press **Update now** on the notice in the dashboard, or switch on **Settings, Updates, Update
-automatically** (off by default). It waits until nothing is recording or being made, and keeps the old version if the
-new one can't start. To do it by hand instead:
-
-PeakCut checks GitHub once a minute while it runs. When a newer version is out, the dashboard shows a notice
-within a minute or two (no restart needed), with what changed
-and how to update: ask your AI coding assistant to do it (the notice has a sentence to paste), or run
-`git pull && pip install -r requirements.txt` in the PeakCut folder and restart it (with Docker:
-`git pull && docker compose up -d --build`). Your `.env`, keys and clips are not touched. Only the two commit ids
-are sent to GitHub; set `PEAKCUT_UPDATE_CHECK=0` to turn the check off.
+With a git install, run `git pull` and `.venv\Scripts\python -m pip install -r requirements.txt` in the Reel
+Raptor folder, then start it again. Reel Raptor also checks its GitHub repository for new commits and shows a notice
+in the dashboard (`REELRAPTOR_UPDATE_CHECK=0` turns that off).
 
 ## Deploy
 
@@ -200,27 +227,55 @@ docker compose up -d --build
 python tests/run.py
 ```
 
-This starts a copy of the app on a spare port with an empty temporary data folder, runs the permission, abuse and
-queue tests against it, then removes it. It needs no keys and never touches real data.
+This starts a copy of the app on a spare port with an empty temporary data folder and removes it afterwards. It needs
+no keys and never touches real data. The `no limits by default` check needs the speech model: set
+`REELRAPTOR_MODELS` to the folder that holds it. In our Linux test run one check of the Arabic model download
+fails, as it also does in unmodified PeakCut.
 
 ## Security
 
-- With sign-in off, PeakCut listens on this computer only (`127.0.0.1`), refuses changes sent by other websites,
-  and only answers to its own address. Do not expose it to the internet that way: turn accounts on.
-- Passwords are stored only as salted scrypt hashes. Sessions are random tokens stored hashed; cookies are HTTP-only.
-- Every route works out who is asking from the session, never from the request, so users only reach their own data.
-- Only known video sites are fetched, and text from videos is treated as data when it is shown to the AI.
-- Found a problem? Please report it privately through the repository's security advisories instead of opening a
-  public issue.
+- With sign-in off, Reel Raptor listens on this computer only and refuses to start if opened to a network.
+- With accounts on, new sign-ups are limited to the addresses you list (`REELRAPTOR_ALLOWED_EMAILS`), unless you
+  set `REELRAPTOR_SIGNUPS=open`.
+- Passwords are stored as salted scrypt hashes. Session cookies are HTTP-only.
+- A saved AI key is only ever sent to the service and address it was saved for.
+- Found a problem? Report it privately through the repository's security advisories.
 
 ## Using it responsibly
 
 Clip videos you made, or have permission to use. You are responsible for the rights to what you download, clip and
 post, and for following the terms of the sites you fetch from and post to.
 
+## What changed from PeakCut
+
+Reel Raptor started from PeakCut at commit
+[`604b7af`](https://github.com/haziqahmedqasmi/peakcut/commit/604b7afd16e907b079b234064c3554a8b472ff32). The clip
+pipeline, live recording, posting and most of the dashboard come from PeakCut. Changes in version 1.0:
+
+- New name, logo, colours, typography, landing page and email design.
+- Removed Twitch ad skipping and the link to a third-party video downloader.
+- Replaced the animated background code with plain CSS.
+- A saved AI key is no longer sent to a different service or address.
+- The server refuses to run without sign-in on an open network.
+- Sign-up is limited to listed email addresses by default; the Docker setup has accounts on.
+- Updated `yt-dlp` and `pillow`. Python 3.11 or newer is now required.
+
+## Credits
+
+| What | Source | Licence |
+|---|---|---|
+| Original application | [PeakCut](https://github.com/haziqahmedqasmi/peakcut) contributors | MIT |
+| English speech model | NVIDIA Parakeet TDT 0.6b v2 | CC-BY-4.0 |
+| Arabic speech model | NVIDIA FastConformer Arabic, converted for sherpa-onnx (`tools/export_arabic_model.py`) | CC-BY-4.0 |
+| Face detection model | [YuNet](studio/models/LICENSE-yunet.txt) by Shiqi Yu | MIT |
+| Caption emoji | [Microsoft Fluent Emoji](studio/emoji/LICENSE) | MIT |
+| Caption fonts | In `studio/fonts/`, with each licence text beside them | SIL OFL 1.1 or Apache 2.0 |
+| Interface icons | [Phosphor Icons](https://phosphoricons.com) | MIT |
+| Page fonts | Anton and Geist, loaded from Google Fonts | SIL OFL 1.1 |
+| Logo wordmark | Letter shapes from Carlito | SIL OFL 1.1 |
+
+Names and logos of YouTube, Twitch, Kick, Instagram, TikTok and the AI services belong to their owners.
+
 ## Licence
 
-[MIT](LICENSE). Caption fonts in `studio/fonts/` (Anton, Archivo Black, Poppins) are under the SIL Open Font
-License; the licence texts are in the same folder.
-
-The licence covers the code, not the PeakCut name or logo: see [TRADEMARKS.md](TRADEMARKS.md).
+[MIT](LICENSE). The original copyright line belongs to the PeakCut contributors and stays with the code.
