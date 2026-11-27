@@ -3,67 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITLE}} | PeakCut</title>
+<title>{{TITLE}} | Reel Raptor</title>
 <meta name="description" content="{{DESC}}">
 <link rel="canonical" href="{{SITE}}/{{PAGE_PATH}}">
 <meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
 <style>
-:root{--brand:#FF8B33;--ink:#2A1A12;--deep:#A9480A;--muted:#F7F4F1;--line:#EEE8E4;--text:#211813;--dim:#6D6159;--faint:#A0948C;color-scheme:light}
+:root{--brand:#C6F432;--brand-hi:#D8FA6B;--ink:#FFFFFF;--soft:#1D250A;--line-b:#43531A;--deep:#C6F432;--on-brand:#0B0B0C;
+  --frame:#0B0B0C;--frame-2:#1A1A1E;--frame-text:#FFFFFF;--frame-dim:#B4B4BD;
+  --muted:#1C1C20;--line:#29292F;--line-2:#383840;--text:#FFFFFF;--dim:#B4B4BD;--faint:#85858F;--bad:#FF6B73;--bad-soft:#2E1216;
+  --r-lg:8px;--r:4px;--r-sm:3px;--display:"Anton",Impact,"Arial Narrow",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--text);font:16px/1.7 "Geist","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#151518;color:var(--text);font:16px/1.7 "Geist","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--deep)}
-header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}
+header{position:sticky;top:0;background:#151518;border-bottom:1px solid var(--line);z-index:2}
 .bar{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .bar img{height:30px;display:block}
 .bar nav{margin-left:auto;display:flex;gap:2px;padding:3px;background:var(--muted);border-radius:10px;overflow-x:auto;max-width:100%}
 .bar nav a{font-size:14px;font-weight:600;color:var(--dim);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
-.bar nav a:hover{background:#EDE3DB;color:var(--text)}
+.bar nav a:hover{background:#26262C;color:var(--text)}
 body[data-page=privacy] nav a[href="/privacy"],body[data-page=terms] nav a[href="/terms"],
-body[data-page=acceptable-use] nav a[href="/acceptable-use"],body[data-page=data-deletion] nav a[href="/data-deletion"]{background:var(--brand);color:var(--ink)}
+body[data-page=acceptable-use] nav a[href="/acceptable-use"],body[data-page=data-deletion] nav a[href="/data-deletion"]{background:var(--brand);color:var(--on-brand)}
 main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
 article{display:none}
 body[data-page=privacy] #privacy,body[data-page=terms] #terms,body[data-page=acceptable-use] #acceptable-use,body[data-page=data-deletion] #data-deletion{display:block}
 h1{font-size:clamp(30px,4vw,40px);line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;color:var(--ink)}
 .updated{color:var(--faint);font-size:14px;margin:0 0 28px}
 h2{font-size:19px;letter-spacing:-.01em;margin:34px 0 8px;color:var(--ink)}
-p,li{color:#3B2E27}
+p,li{color:#F2F2F4}
 ul{padding-left:20px}
 li{margin:4px 0}
 .box{background:var(--muted);border-radius:12px;padding:16px 18px;margin:18px 0}
 .caps{font-weight:600}
-footer.site{background:#1E1612;color:#B9A597;padding:56px 0 28px;font-size:14px}
+footer.site{background:#0B0B0C;color:#B4B4BD;padding:56px 0 28px;font-size:14px}
 footer.site .fwrap{max-width:1160px;margin:0 auto;padding:0 24px}
 footer.site .fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
 footer.site .fbrand img{height:30px;display:block;margin-bottom:14px}
-footer.site .fbrand p{max-width:300px;line-height:1.6;margin:0 0 18px;color:#B9A597}
-footer.site .fbrand a.fcta{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:#FF8B33;color:#2A1A12;font-weight:600;text-decoration:none;transition:background-color .15s ease}
-footer.site .fbrand a.fcta:hover{background:#FF9A4C}
+footer.site .fbrand p{max-width:300px;line-height:1.6;margin:0 0 18px;color:#B4B4BD}
+footer.site .fbrand a.fcta{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:#C6F432;color:var(--on-brand);font-weight:600;text-decoration:none;transition:background-color .15s ease}
+footer.site .fbrand a.fcta:hover{background:#C6F432}
 footer.site h4{font-size:13px;font-weight:600;color:#fff;margin:4px 0 14px}
 footer.site ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
-footer.site ul a{color:#B9A597;text-decoration:none;transition:color .15s ease}
-footer.site ul a:hover{color:#FF8B33}
-footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#8C7B70}
+footer.site ul a{color:#B4B4BD;text-decoration:none;transition:color .15s ease}
+footer.site ul a:hover{color:#C6F432}
+footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#9A9AA4}
 @media (max-width:760px){footer.site .fgrid{grid-template-columns:1fr 1fr}footer.site .fbrand{grid-column:1/-1}}
 html{scroll-behavior:smooth}
 article{animation:legalin .35s ease both}
 @keyframes legalin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){article{animation:none}}
+
+/* ---------- Reel Raptor: bold creator ---------- */
+::selection{background:var(--brand);color:var(--on-brand)}
+.btn{border-radius:3px;font-weight:700}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em}
 </style>
 </head>
 <body data-page="{{PAGE}}">
-<header><div class="bar"><a href="/" aria-label="PeakCut home"><img src="/brand/logo.svg" alt="PeakCut" width="120" height="30"></a>
+<header><div class="bar"><a href="/" aria-label="Reel Raptor home"><img src="/brand/logo.svg" alt="Reel Raptor" width="120" height="30"></a>
   <nav aria-label="Legal pages"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/acceptable-use">Acceptable use</a><a href="/data-deletion">Data deletion</a></nav></div></header>
 <main>
 
 <!-- ============================================================ TERMS -->
 <article id="terms">
 <h1>Terms of Service</h1>
-<p class="updated">Last updated 13 November 2026</p>
-<p>These Terms are a binding agreement between you and {{NAME}} ("PeakCut", "we", "us") for the use of the website and app at {{SITE}} (the "Service"). By creating an account or using the Service you accept these Terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/acceptable-use">Acceptable Use Policy</a>. If you do not agree, do not use the Service.</p>
+<p class="updated">Last updated 27 November 2026</p>
+<p>These Terms are a binding agreement between you and {{NAME}} ("Reel Raptor", "we", "us") for the use of the website and app at {{SITE}} (the "Service"). By creating an account or using the Service you accept these Terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/acceptable-use">Acceptable Use Policy</a>. If you do not agree, do not use the Service.</p>
 
 <h2>1. The Service</h2>
-<p>PeakCut finds moments in videos and live streams, cuts them into short vertical clips with captions and titles, and can post them to accounts you connect. Clip selection, captions, titles and other output are produced automatically, partly by artificial intelligence, and may be inaccurate, incomplete or unsuitable. You are responsible for reviewing anything before you publish or rely on it.</p>
+<p>Reel Raptor finds moments in videos and live streams, cuts them into short vertical clips with captions and titles, and can post them to accounts you connect. Clip selection, captions, titles and other output are produced automatically, partly by artificial intelligence, and may be inaccurate, incomplete or unsuitable. You are responsible for reviewing anything before you publish or rely on it.</p>
 
 <h2>2. Your account</h2>
 <ul>
@@ -76,7 +85,7 @@ article{animation:legalin .35s ease both}
 <ul>
   <li>You keep ownership of the videos you upload and the clips made from them.</li>
   <li>You may only process and publish content that you own or are authorised to use, and you must comply with the terms of every platform you take content from or post to, including YouTube, Twitch, Kick, Instagram and TikTok.</li>
-  <li>You grant us a limited licence to store, copy, process and transmit your content solely to provide the Service to you, including sending excerpts of transcripts to our AI provider.</li>
+  <li>You grant us a limited licence to store, copy, process and transmit your content solely to provide the Service to you, including sending excerpts of transcripts, still frames and short pieces of audio to our AI provider.</li>
   <li>You are solely responsible for your content and for anything you publish. We do not review content before it is processed or posted.</li>
 </ul>
 
@@ -96,7 +105,7 @@ article{animation:legalin .35s ease both}
 <p>Connected accounts and third-party platforms are governed by their own terms and policies. We are not responsible for their availability, decisions, content removal, account actions or changes to their access rules, including any that stop features of the Service from working.</p>
 
 <h2>7. Intellectual property and copyright complaints</h2>
-<p>The PeakCut software is open source and is licensed under the terms in its source repository. The content on this site belongs to us and our licensors. If you believe content processed through PeakCut infringes your copyright, contact us at {{CONTACT}} with the details of the work, the material, and your contact information, and we will respond and act on valid notices.</p>
+<p>The Reel Raptor software is open source and is licensed under the terms in its source repository. The content on this site belongs to us and our licensors. If you believe content processed through Reel Raptor infringes your copyright, contact us at {{CONTACT}} with the details of the work, the material, and your contact information, and we will respond and act on valid notices.</p>
 
 <h2>8. Disclaimer</h2>
 <p class="caps">To the fullest extent permitted by law, the Service and all output are provided "as is" and "as available", without warranties of any kind, express or implied, including fitness for a particular purpose, merchantability, accuracy, non-infringement, views, reach, earnings or results.</p>
@@ -133,17 +142,17 @@ article{animation:legalin .35s ease both}
 <p>You can remove what {{NAME}} holds about you at any time. Nothing here needs a request to us.</p>
 <h2>Disconnect an Instagram, TikTok or YouTube account</h2>
 <ol>
-  <li>Open PeakCut at {{SITE}} and go to <b>Settings, Connected apps</b>.</li>
-  <li>Press <b>Disconnect</b> next to the account. Its access token is deleted from PeakCut straight away.</li>
+  <li>Open Reel Raptor at {{SITE}} and go to <b>Settings, Connected apps</b>.</li>
+  <li>Press <b>Disconnect</b> next to the account. Its access token is deleted from Reel Raptor straight away.</li>
 </ol>
-<p>You can also remove PeakCut inside Facebook, Instagram, TikTok or Google (their <i>Apps and websites</i> or security settings). When you do that from Facebook or Instagram, Meta tells PeakCut and the connected Instagram account is deleted from PeakCut automatically.</p>
+<p>You can also remove Reel Raptor inside Facebook, Instagram, TikTok or Google (their <i>Apps and websites</i> or security settings). When you do that from Facebook or Instagram, Meta tells Reel Raptor and the connected Instagram account is deleted from Reel Raptor automatically.</p>
 <h2>Delete your videos, clips and account</h2>
 <ul>
   <li>Delete any video, with its clips, from <b>All videos</b>.</li>
   <li>To delete your whole account and everything in it, open <b>Settings, Security</b> and press <b>Delete my account</b>, or contact {{CONTACT}}.</li>
 </ul>
 <h2>If you asked Meta to delete your data</h2>
-<p>If you used Facebook's data deletion request for PeakCut, the connected Instagram accounts have already been removed, and you can check this under <b>Settings, Connected apps</b>. Questions: {{CONTACT}}.</p>
+<p>If you used Facebook's data deletion request for Reel Raptor, the connected Instagram accounts have already been removed, and you can check this under <b>Settings, Connected apps</b>. Questions: {{CONTACT}}.</p>
 </article>
 
 <!-- ============================================================ ACCEPTABLE USE -->
@@ -152,7 +161,7 @@ article{animation:legalin .35s ease both}
 <p class="updated">Last updated 13 November 2026</p>
 <p>This policy is part of our <a href="/terms">Terms</a>. Breaking it can lead to content removal and suspension or closure of your account.</p>
 
-<h2>You must not use PeakCut to</h2>
+<h2>You must not use Reel Raptor to</h2>
 <ul>
   <li>process, clip or publish content you do not own or have permission to use, or infringe copyright, trademark, privacy or publicity rights;</li>
   <li>create or spread content that is illegal, sexually exploits minors, promotes violence or terrorism, harasses, threatens or defames others, or is hateful;</li>
@@ -170,8 +179,8 @@ article{animation:legalin .35s ease both}
 <!-- ============================================================ PRIVACY -->
 <article id="privacy">
 <h1>Privacy Policy</h1>
-<p class="updated">Last updated 13 November 2026</p>
-<p>This policy explains what {{NAME}} ("PeakCut", "we") collects when you use {{SITE}}, why, who else handles it, how long we keep it and the choices you have. We act as the controller of this information.</p>
+<p class="updated">Last updated 27 November 2026</p>
+<p>This policy explains what {{NAME}} ("Reel Raptor", "we") collects when you use {{SITE}}, why, who else handles it, how long we keep it and the choices you have. We act as the controller of this information.</p>
 
 <h2>What we collect</h2>
 <ul>
@@ -194,7 +203,7 @@ article{animation:legalin .35s ease both}
 
 <h2>Who else handles it</h2>
 <ul>
-  <li><b>Our AI provider</b> receives transcript text and loudness and chat figures for the moments being judged, to choose clips and write titles and captions. Speech is transcribed on our own servers.</li>
+  <li><b>Our AI provider</b> receives transcript text and loudness and chat figures for the moments being judged, to choose clips and write titles and captions. It may also receive still frames, to find the face camera, and, where the provider can listen to sound, short pieces of audio, to set the cut and captions. A first transcript is made on our own servers.</li>
   <li><b>Our email provider</b> delivers account emails.</li>
   <li><b>Our hosting providers</b> store and run the Service.</li>
   <li><b>YouTube, Instagram, Twitch and Kick</b> receive the requests needed to fetch content and public channel details and, when you choose, the clips you post.</li>
@@ -203,8 +212,8 @@ article{animation:legalin .35s ease both}
 <p>Some of these providers process data outside your country. Where required, we rely on appropriate safeguards such as standard contractual clauses.</p>
 
 <h2>Google user data</h2>
-<div class="box">PeakCut's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</div>
-<p>With Sign in with Google we receive only your name, email address and Google account ID, to create and sign in to your account. If you connect YouTube, we use that access only to upload the clips you choose to your channel. We do not use Google user data for advertising, do not sell it, and do not let humans read it except with your permission, for security, or where the law requires. You can remove access in your Google account's security settings or by disconnecting the account in PeakCut.</p>
+<div class="box">Reel Raptor's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</div>
+<p>With Sign in with Google we receive only your name, email address and Google account ID, to create and sign in to your account. If you connect YouTube, we use that access only to upload the clips you choose to your channel. We do not use Google user data for advertising, do not sell it, and do not let humans read it except with your permission, for security, or where the law requires. You can remove access in your Google account's security settings or by disconnecting the account in Reel Raptor.</p>
 
 <h2>Cookies</h2>
 <p>We use one essential cookie to keep you signed in. It is not readable by page scripts and is not used for tracking. We use no advertising or analytics cookies, so no consent banner is needed.</p>
@@ -224,7 +233,7 @@ article{animation:legalin .35s ease both}
 <p>Connections are encrypted, passwords are hashed, each account's data is kept separate, and access is limited. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.</p>
 
 <h2>Children</h2>
-<p>PeakCut is not meant for children under 13, or under 16 where local law sets that age. We do not knowingly collect their information and will delete it if we learn of it.</p>
+<p>Reel Raptor is not meant for children under 13, or under 16 where local law sets that age. We do not knowingly collect their information and will delete it if we learn of it.</p>
 
 <h2>Changes</h2>
 <p>We will announce material changes in the app or by email before they take effect.</p>
@@ -236,14 +245,14 @@ article{animation:legalin .35s ease both}
 </main>
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="PeakCut home"><img src="/brand/logo-light.svg" alt="PeakCut" width="120" height="30"></a>
+    <div class="fbrand"><a href="/" aria-label="Reel Raptor home"><img src="/brand/logo.svg" alt="Reel Raptor" width="120" height="30"></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
       <a class="fcta" href="/signup">Sign up</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Get started</h4><ul><li><a href="/signup">Create an account</a></li><li><a href="/login">Sign in</a></li><li><a href="/reset">Reset password</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li><li><a href="/data-deletion">Data deletion</a></li></ul></div>
   </div>
-  <div class="fbottom"><span>© <span class="fy"></span> PeakCut</span><span>Free and open source.</span></div>
+  <div class="fbottom"><span>© <span class="fy"></span> Reel Raptor</span><span>Free and open source.</span></div>
 </div></footer>
 <script>document.querySelectorAll(".fy").forEach(e => e.textContent = new Date().getFullYear());</script>
 <script>
@@ -252,7 +261,7 @@ const TITLES = {terms: "Terms of Service", privacy: "Privacy Policy", "acceptabl
 function showLegal(page, push) {
   if (!TITLES[page]) return false;
   document.body.dataset.page = page;
-  document.title = TITLES[page] + " | PeakCut";
+  document.title = TITLES[page] + " | Reel Raptor";
   const art = document.getElementById(page); art.style.animation = "none"; art.offsetWidth; art.style.animation = "";
   if (push) history.pushState({page}, "", "/" + page);
   window.scrollTo({top: 0, behavior: "smooth"});

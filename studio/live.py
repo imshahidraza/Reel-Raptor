@@ -1118,7 +1118,7 @@ def _clip_span(clip, src_offset, src_end):
 
 def _pieces_on_disk(s):
     """Every piece still on disk, put back on the recording's clock from ffmpeg's own lists. Used after a restart,
-    when the running clock is gone (see Session._place). A recording saved by an older PeakCut has no saved state:
+    when the running clock is gone (see Session._place). A recording saved by an older Reel Raptor has no saved state:
     its parts are then simply counted on disk."""
     st = s.job.get("live_state") or {}
     s.fixed = {str(k): float(v) for k, v in (st.get("fixed") or {}).items()}
@@ -1206,7 +1206,7 @@ def resume(job) -> bool:
 def _rebuild(job, cap):
     """The session of an interrupted recording, rebuilt from what is on disk; with where its audio should be taken
     in from (part, file, byte). None if there is not enough on disk to do it (a recording saved by an older
-    PeakCut, which kept no position: it is then recorded again as a new recording, and its waiting clips are
+    Reel Raptor, which kept no position: it is then recorded again as a new recording, and its waiting clips are
     finished from its buffer)."""
     st = job.get("live_state") or {}
     base = int(st.get("pending_base") or 0)                 # the first sample not transcribed yet
@@ -1275,7 +1275,7 @@ def start_session(creator: dict, url=None) -> dict:
     if len(active_mine()) >= config.MAX_LIVE_PER_USER:
         raise ValueError(f"You're already recording {len(active_mine())} streams, the most this server allows at once. Stop one first.")
     if _full(url):
-        raise ValueError("PeakCut is recording as many streams as it can right now. Try again in a little while.")
+        raise ValueError("Reel Raptor is recording as many streams as it can right now. Try again in a little while.")
     if tools.missing():
         raise ValueError(tools.HELP)
     if lang != fetch_model.DEFAULT and not transcribe.REMOTE and not fetch_model.ready(lang):
@@ -1410,7 +1410,7 @@ def _resume_recordings(paused):
                     if job and resume(job):
                         RESUMING.discard(cid)
                         continue
-                    if job:                      # can't be carried on (saved by an older PeakCut): finished as it is,
+                    if job:                      # can't be carried on (saved by an older Reel Raptor): finished as it is,
                         _stopped_for_good(job)   # and the stream recorded again as a new recording
                         job = None
                     start_session(c, url)

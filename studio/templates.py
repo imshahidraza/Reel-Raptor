@@ -404,7 +404,7 @@ def sample() -> tuple:
         if make(["-ss", f"{start:.1f}", "-t", str(SAMPLE_SECONDS), "-i", src]):
             ok, key = True, src
             break
-    if not ok and not make(["-f", "lavfi", "-i", f"gradients=s=640x360:c0=0x5B3B2C:c1=0xC26A3A:c2=0x3A5A6B:c3=0xFF8B33:speed=0.03:d={SAMPLE_SECONDS}"]):
+    if not ok and not make(["-f", "lavfi", "-i", f"gradients=s=640x360:c0=0x141417:c1=0x3B4A14:c2=0x1B3038:c3=0x5C701F:speed=0.03:d={SAMPLE_SECONDS}"]):
         raise RuntimeError("Couldn't make the style preview video")
     tmp.replace(mp4)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0", "-i", str(mp4), "-frames:v", "1", "-q:v", "4", str(jpg)],

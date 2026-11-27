@@ -1,10 +1,10 @@
 """Safe defaults: a saved AI key only goes to the address it was saved for, an app with sign-in off is never open to
 a network by accident, and only the people the owner names can create an account."""
 import os, sys, tempfile
-os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-sec-")
-os.environ.update(DATABASE_URL="", PEAKCUT_ACCOUNTS="0", PEAKCUT_AI_PROVIDER="", PEAKCUT_AI_MODELS="", PEAKCUT_AI_KEY="",
-                  PEAKCUT_AI_KEY_FILE="", PEAKCUT_AI_BASE_URL="", PEAKCUT_VERIFY_EMAIL="0", PEAKCUT_SIGNUPS="",
-                  PEAKCUT_ALLOWED_EMAILS="", PEAKCUT_ALLOW_OPEN="0", PEAKCUT_HOST="127.0.0.1", PEAKCUT_PUBLIC_URL="")
+os.environ["REELRAPTOR_DATA"] = tempfile.mkdtemp(prefix="pc-sec-")
+os.environ.update(DATABASE_URL="", REELRAPTOR_ACCOUNTS="0", REELRAPTOR_AI_PROVIDER="", REELRAPTOR_AI_MODELS="", REELRAPTOR_AI_KEY="",
+                  REELRAPTOR_AI_KEY_FILE="", REELRAPTOR_AI_BASE_URL="", REELRAPTOR_VERIFY_EMAIL="0", REELRAPTOR_SIGNUPS="",
+                  REELRAPTOR_ALLOWED_EMAILS="", REELRAPTOR_ALLOW_OPEN="0", REELRAPTOR_HOST="127.0.0.1", REELRAPTOR_PUBLIC_URL="")
 sys.path.insert(0, ".")
 from studio import ai, auth, config, db, server   # noqa: E402
 db.init()

@@ -152,7 +152,7 @@ def _fix(c: dict) -> dict:
 
 MAX_CAMPAIGNS = 10
 COLORS = 6           # how many campaign colours the app has (web/index.html, .cc0 to .cc5)
-_OWN_PIC = r"/api/discover/img\?u=[\w%.\-]{1,400}&w=\d{2,4}"      # campaign art is only ever PeakCut's own picture address
+_OWN_PIC = r"/api/discover/img\?u=[\w%.\-]{1,400}&w=\d{2,4}"      # campaign art is only ever Reel Raptor's own picture address
 
 
 def brief_tags(text: str) -> list:

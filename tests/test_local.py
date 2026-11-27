@@ -5,9 +5,9 @@ import os
 import sys
 import tempfile
 
-os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-local-")
-os.environ.update(DATABASE_URL="", PEAKCUT_ACCOUNTS="0", PEAKCUT_AI_PROVIDER="gemini", PEAKCUT_AI_MODELS="", PEAKCUT_AI_KEY="",
-                  PEAKCUT_AI_KEY_FILE="", PEAKCUT_AI_BASE_URL="", PEAKCUT_PUBLIC_URL="http://127.0.0.1:8765")
+os.environ["REELRAPTOR_DATA"] = tempfile.mkdtemp(prefix="pc-local-")
+os.environ.update(DATABASE_URL="", REELRAPTOR_ACCOUNTS="0", REELRAPTOR_AI_PROVIDER="gemini", REELRAPTOR_AI_MODELS="", REELRAPTOR_AI_KEY="",
+                  REELRAPTOR_AI_KEY_FILE="", REELRAPTOR_AI_BASE_URL="", REELRAPTOR_PUBLIC_URL="http://127.0.0.1:8765")
 sys.path.insert(0, ".")
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -142,5 +142,5 @@ check("playing a clip in the page is not turned into a download", "content-dispo
 print("ALL PASSED" if not fails else f"{len(fails)} failed")
 import shutil  # noqa: E402
 db.engine.dispose()
-shutil.rmtree(os.environ["PEAKCUT_DATA"], ignore_errors=True)
+shutil.rmtree(os.environ["REELRAPTOR_DATA"], ignore_errors=True)
 sys.exit(1 if fails else 0)

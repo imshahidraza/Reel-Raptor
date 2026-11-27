@@ -1,6 +1,6 @@
-"""Open PeakCut like an app: start it if it isn't running, then show it in its own window.
+"""Open Reel Raptor like an app: start it if it isn't running, then show it in its own window.
 
-This is what the PeakCut shortcut runs (Settings, App). `python -m studio.launch` does the same by hand."""
+This is what the Reel Raptor shortcut runs (Settings, App). `python -m studio.launch` does the same by hand."""
 import os
 import shutil
 import subprocess
@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 
 # the folders the icon was made with must be set before the settings are read
-for _flag, _name in (("--data", "PEAKCUT_DATA"), ("--models", "PEAKCUT_MODELS")):
+for _flag, _name in (("--data", "REELRAPTOR_DATA"), ("--models", "REELRAPTOR_MODELS")):
     if __name__ == "__main__" and _flag in sys.argv[1:-1]:
         os.environ[_name] = sys.argv[sys.argv.index(_flag) + 1]
 
@@ -38,8 +38,8 @@ def _python() -> str:
 
 
 def _start(port: int):
-    env = {**os.environ, "PEAKCUT_PORT": str(port), "PYTHONIOENCODING": "utf-8"}
-    log = open(config.DATA_DIR / "peakcut.log", "ab")  # noqa: SIM115 - handed to the server, which keeps it open
+    env = {**os.environ, "REELRAPTOR_PORT": str(port), "PYTHONIOENCODING": "utf-8"}
+    log = open(config.DATA_DIR / "reelraptor.log", "ab")  # noqa: SIM115 - handed to the server, which keeps it open
     how = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
     subprocess.Popen([_python(), "-m", "studio.server"], cwd=config.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, **how)
 
@@ -63,7 +63,7 @@ def _window(url: str):
 def _say(text: str):
     if os.name == "nt":
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, text, "PeakCut", 0x10)
+        ctypes.windll.user32.MessageBoxW(0, text, "Reel Raptor", 0x10)
     else:
         print(text)
 
@@ -76,7 +76,7 @@ def main(argv=None):
         until = time.time() + 120
         while not _running(port):
             if time.time() > until:
-                return _say(f"PeakCut didn't start. What went wrong is written in:\n{config.DATA_DIR / 'peakcut.log'}")
+                return _say(f"Reel Raptor didn't start. What went wrong is written in:\n{config.DATA_DIR / 'reelraptor.log'}")
             time.sleep(1)
     _window(_address(port) + "/app")
 

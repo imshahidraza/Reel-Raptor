@@ -272,7 +272,7 @@ def ask_ai(prompt, schema=None, purpose="AI call", timeout=None, audio=None, tem
 
     `audio` (bytes, type): a stretch of sound the model listens to. Only Gemini can, so with any other service this
     raises at once and the caller carries on with the local transcript. `images`: pictures, as (bytes, type) pairs.
-    `cheap`: a small job (proofreading), done on the models set for that (PEAKCUT_AI_FIX_MODELS) when there are."""
+    `cheap`: a small job (proofreading), done on the models set for that (REELRAPTOR_AI_FIX_MODELS) when there are."""
     if not config.ai_ready():
         raise RuntimeError("The AI is not set up on this server.")
     if audio and not ai.can_hear():
@@ -321,7 +321,7 @@ def _provider_trouble(e):
         from . import alerts
         why = ai.explain(e) or text[:200]
         alerts.admins("ai-provider", "The AI stopped working: no clips can be picked",
-                      f"{ai.label() or 'The AI service'} is refusing PeakCut's calls. {why} Recordings and uploads keep "
+                      f"{ai.label() or 'The AI service'} is refusing Reel Raptor's calls. {why} Recordings and uploads keep "
                       "running, but no clips are picked or captioned by the AI until this is fixed (the AI page).",
                       )
     except Exception:  # noqa: BLE001 - telling the admins must never break the job
@@ -373,11 +373,11 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     return round(max(0.0, s - 0.15), 2), round(min(duration, e + tail), 2)
 
 
-NEED_KEY = "Add your AI key first (the AI page, at the bottom of the sidebar). PeakCut needs it to find the moments."
+NEED_KEY = "Add your AI key first (the AI page, at the bottom of the sidebar). Reel Raptor needs it to find the moments."
 
 
 class NoAI(RuntimeError):
-    """The AI can't be used, so no moments can be picked. PeakCut does not guess them from the sound."""
+    """The AI can't be used, so no moments can be picked. Reel Raptor does not guess them from the sound."""
 
 
 def require_ai():
@@ -906,7 +906,7 @@ _timing_off = [0.0]      # the word-timing model said its daily limit is used up
 
 def word_times(audio: tuple, lang: str = "") -> list:
     """Each word said in this sound with its exact start and end, in the language it is said in, from Gemini's
-    speech-to-text model (PEAKCUT_AI_TIMING_MODEL): the local model only knows English. Raises when there is no
+    speech-to-text model (REELRAPTOR_AI_TIMING_MODEL): the local model only knows English. Raises when there is no
     such model (another AI service, or none set), and the local model's times are used instead."""
     if time.time() < _timing_off[0]:
         raise RuntimeError("The word-timing model's daily limit is used up.")

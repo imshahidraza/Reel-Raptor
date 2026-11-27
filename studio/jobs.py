@@ -200,7 +200,7 @@ def _put_in_place(tmp: Path, target: Path):
     """Move the freshly written job.json over the old one.
 
     Windows refuses this ("Access is denied") for a moment whenever anything else has the old file open: a virus
-    scanner, the search indexer, or another part of PeakCut reading it. A download saves many times a second, so it
+    scanner, the search indexer, or another part of Reel Raptor reading it. A download saves many times a second, so it
     happens, and it used to stop the whole video. So it is tried again a few times, and if the file is still busy
     it is written in place; as a last resort this save is skipped, because the next one carries the same news."""
     for i in range(8):
@@ -859,7 +859,7 @@ def render_one(job, clip, words):
     save(job)
 
 
-CLIP_MINUTES = float(config.env("PEAKCUT_CLIP_MINUTES", "15"))     # the longest one clip may take to make
+CLIP_MINUTES = float(config.env("REELRAPTOR_CLIP_MINUTES", "15"))     # the longest one clip may take to make
 
 
 def _wait_for_clips(job, futures, began, workers):
@@ -915,7 +915,7 @@ def _source_files(job) -> list:
 
 
 def tidies_sources() -> bool:
-    """May PeakCut tidy people's files by itself? Off unless PEAKCUT_TIDY=1: then whole videos are deleted once their
+    """May Reel Raptor tidy people's files by itself? Off unless REELRAPTOR_TIDY=1: then whole videos are deleted once their
     clips are made (each clip keeps its own stretch), clip stretches sharper than 1080p are made 1080p after a few
     days, and leftover stream pieces of finished recordings are deleted. Off, nothing is ever deleted or re-encoded."""
     return bool(getattr(config, "TIDY", False))
@@ -927,7 +927,7 @@ def slim(job, audio=None) -> int:
 
     A clip's stretch is cut without re-encoding, which lands on a keyframe a little before the asked time; where
     it really starts is found by matching its sound against the whole video's, as for long videos. If any clip's
-    stretch cannot be made, the whole video is left alone. Only with PEAKCUT_TIDY=1."""
+    stretch cannot be made, the whole video is left alone. Only with REELRAPTOR_TIDY=1."""
     if not tidies_sources() or job.get("kind") == "live":
         return 0
     if not job.get("clips") and time.time() - float(job.get("empty_since") or 0) < KEEP_EMPTY_DAYS * 86400:
@@ -992,7 +992,7 @@ SHRINK_DAYS = 3
 def shrink_stretches(job) -> int:
     """A finished video's clips keep their stretch of the source so they can be re-made. Fetched sharper than 1080p
     for a style that zooms in, after SHRINK_DAYS each is made 1080p (same moments, same timing), so high quality
-    rarely stays on the disk for long. Bytes freed. Only with PEAKCUT_TIDY=1."""
+    rarely stays on the disk for long. Bytes freed. Only with REELRAPTOR_TIDY=1."""
     if not tidies_sources():
         return 0
     freed = 0
@@ -1023,7 +1023,7 @@ def housekeep() -> dict:
     and the stream pieces left behind by recordings that a restart interrupted. Clips are never touched."""
     from . import live
     out = {"videos": 0, "recordings": 0, "bytes": 0}
-    if not tidies_sources():             # off unless PEAKCUT_TIDY=1: nobody's files are touched
+    if not tidies_sources():             # off unless REELRAPTOR_TIDY=1: nobody's files are touched
         return out
     for job in all_jobs():
         try:
@@ -1067,7 +1067,7 @@ def _housekeeping_loop():
         try:
             got = housekeep()
             if got["bytes"]:
-                print(f"[PeakCut] housekeeping freed {got['bytes'] / 1e9:.1f} GB: {got['videos']} finished videos, "
+                print(f"[Reel Raptor] housekeeping freed {got['bytes'] / 1e9:.1f} GB: {got['videos']} finished videos, "
                       f"{got['recordings']} old recordings", flush=True)
         except Exception:  # noqa: BLE001
             traceback.print_exc()
@@ -1497,7 +1497,7 @@ def _run_job(job):
     # Tidying up comes after "ready": the clips are done and announced the moment the last one is made, and only
     # then is the whole video cut down to each clip's own stretch (which can take a while on a long video).
     try:
-        slim(job, audio)                 # only the clips are kept from here on (only with PEAKCUT_TIDY=1)
+        slim(job, audio)                 # only the clips are kept from here on (only with REELRAPTOR_TIDY=1)
     except Exception:  # noqa: BLE001 - the video is done either way; housekeeping tries again later
         traceback.print_exc()
     del audio

@@ -1,17 +1,17 @@
-"""Is there a newer PeakCut? Compares the version running here with the latest on GitHub, once a minute.
+"""Is there a newer Reel Raptor? Compares the version running here with the latest on GitHub, once a minute.
 
-The version here is the git commit this folder was on when PeakCut started (read straight from .git, no git
-program needed). Each minute, in the background, PeakCut asks GitHub which commit the project is on now: one small
+The version here is the git commit this folder was on when Reel Raptor started (read straight from .git, no git
+program needed). Each minute, in the background, Reel Raptor asks GitHub which commit the project is on now: one small
 request to the same address `git` itself uses, which has no hourly allowance to run out of. Only when that commit
 changes does it ask GitHub's API what was added, to show the list. Nothing about this computer or its users is
 sent. The owner sees a notice in the dashboard within a minute or two, with no restart.
 
-    PEAKCUT_UPDATE_REPO     where to look (default: the project's own repository; a fork points at itself)
-    PEAKCUT_UPDATE_BRANCH   which branch (default: main)
-    PEAKCUT_UPDATE_CHECK=0  never look
+    REELRAPTOR_UPDATE_REPO     where to look (default: the project's own repository; a fork points at itself)
+    REELRAPTOR_UPDATE_BRANCH   which branch (default: main)
+    REELRAPTOR_UPDATE_CHECK=0  never look
 
 The owner can also update from the dashboard (**Update now**), or switch on **Update automatically** (off by default).
-Updating is `git pull`, then the requirements if they changed, then PeakCut starts itself again. It only happens while
+Updating is `git pull`, then the requirements if they changed, then Reel Raptor starts itself again. It only happens while
 nothing is recording or making clips, and if the new version can't start, the old one is put back."""
 import json
 import os
@@ -28,11 +28,11 @@ import httpx
 
 from . import config
 
-REPO = (config.env("PEAKCUT_UPDATE_REPO") or "haziqahmedqasmi/peakcut").strip().strip("/")
-BRANCH = (config.env("PEAKCUT_UPDATE_BRANCH") or "main").strip()
-ON = config.env("PEAKCUT_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
+REPO = (config.env("REELRAPTOR_UPDATE_REPO") or "imshahidraza/reel-raptor").strip().strip("/")
+BRANCH = (config.env("REELRAPTOR_UPDATE_BRANCH") or "main").strip()
+ON = config.env("REELRAPTOR_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
 EVERY = 60
-UA = {"User-Agent": "PeakCut-update-check"}
+UA = {"User-Agent": "ReelRaptor-update-check"}
 _state = {"checked": 0.0, "result": None, "seen": "", "notes": None}
 _lock = threading.Lock()
 _started = False
@@ -66,7 +66,7 @@ def current() -> str:
     return ""
 
 
-RUNNING = current()       # the code in memory: what PeakCut is actually running until it is restarted
+RUNNING = current()       # the code in memory: what Reel Raptor is actually running until it is restarted
 
 
 def newest() -> str:
@@ -164,7 +164,7 @@ def _act_now():
         pass
 
 
-# ---- "PeakCut was updated": the version that last ran is remembered, so a new one is noticed however it got here
+# ---- "Reel Raptor was updated": the version that last ran is remembered, so a new one is noticed however it got here
 _updated = {}
 
 
@@ -214,9 +214,9 @@ def can_install():
         if _git("rev-parse", "--abbrev-ref", "HEAD", timeout=30) != BRANCH:
             return False, f"This folder is on another branch than {BRANCH}, so it is left alone."
         if _git("status", "--porcelain", "--untracked-files=no", timeout=60):
-            return False, "Files in the PeakCut folder were changed by hand, so updating by itself could lose them."
+            return False, "Files in the Reel Raptor folder were changed by hand, so updating by itself could lose them."
     except (RuntimeError, OSError, subprocess.SubprocessError):
-        return False, "git didn't answer in the PeakCut folder."
+        return False, "git didn't answer in the Reel Raptor folder."
     return True, ""
 
 
@@ -234,7 +234,7 @@ def _starts_ok():
     """Does the new code at least load? Tried in a separate process with an empty, throwaway data folder."""
     with tempfile.TemporaryDirectory(prefix="pc-update-", ignore_cleanup_errors=True) as d:
         r = subprocess.run([sys.executable, "-c", "import studio.server"], cwd=config.ROOT, capture_output=True, text=True,
-                           timeout=180, env={**os.environ, "PEAKCUT_DATA": d, "PEAKCUT_UPDATE_CHECK": "0", "DATABASE_URL": ""})
+                           timeout=180, env={**os.environ, "REELRAPTOR_DATA": d, "REELRAPTOR_UPDATE_CHECK": "0", "DATABASE_URL": ""})
     if r.returncode != 0:
         raise RuntimeError("The new version did not start, so the one you had was kept.")
 
@@ -263,11 +263,11 @@ def _download():
 
 
 def _restart():
-    """Start PeakCut again, with the same Python, and end this one."""
-    if config.env("PEAKCUT_AUTO_RELOAD") == "1":
+    """Start Reel Raptor again, with the same Python, and end this one."""
+    if config.env("REELRAPTOR_AUTO_RELOAD") == "1":
         return                                      # it restarts itself when the files change
     args = [sys.executable, "-m", "studio.server"]
-    env = {**os.environ, "PEAKCUT_RESTARTING": "1"}
+    env = {**os.environ, "REELRAPTOR_RESTARTING": "1"}
     if os.name != "nt":
         os.chdir(config.ROOT)
         os.execve(sys.executable, args, env)
@@ -292,7 +292,7 @@ def install():
             _inst["doing"] = "Waiting for recordings and videos to finish"
             time.sleep(15)
         if _download():
-            _inst["doing"] = "Restarting PeakCut"
+            _inst["doing"] = "Restarting Reel Raptor"
             while not _idle():
                 time.sleep(10)
             time.sleep(2)
@@ -310,7 +310,7 @@ def install_soon():
 
 
 def start(idle=None):
-    """Look every minute, in the background, for as long as PeakCut runs; update by itself if the owner asked for that."""
+    """Look every minute, in the background, for as long as Reel Raptor runs; update by itself if the owner asked for that."""
     global _started, _idle
     if idle:
         _idle = idle
