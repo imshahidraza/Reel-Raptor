@@ -68,8 +68,7 @@ class Local:
     """ffmpeg as a child of the app (no recorder service)."""
 
     def __init__(self, cmd, cwd: Path):
-        from . import adskip, media
-        cmd = adskip.prepare(cmd)                 # Twitch read through the ad-skipping relay (studio/adskip.py)
+        from . import media
         with open(Path(cwd).parent / "ffmpeg.log", "ab") as errlog:
             self.proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=errlog, creationflags=media.NO_WINDOW)
 

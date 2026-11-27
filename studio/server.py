@@ -960,8 +960,8 @@ def create_from_link(body: dict = Body(...)):
     url = str(body.get("url", "")).strip()[:500]
     if not media.site_allowed(url):
         raise HTTPException(400, "Paste a full link to a YouTube, Twitch or Kick video.")
-    # even while YouTube is refusing us the video is queued: if it can't be fetched, its row offers the one-click
-    # download and upload instead of an error
+    # even while YouTube is refusing us the video is queued: if it can't be fetched, its row asks for the file
+    # instead of only showing an error
     creator = str(body.get("creator") or "") or None
     if creator and not creators.get(creator):
         raise HTTPException(404, "No such streamer")

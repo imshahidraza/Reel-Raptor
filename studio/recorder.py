@@ -13,7 +13,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import adskip, capture, config
+from . import capture, config
 
 POLL = 1.0
 BEAT_EVERY = 2.0
@@ -53,7 +53,6 @@ def _round(d: Path, procs: dict, ending: dict, last_beat: float, born: float) ->
             _gone(f)
             procs.pop(jid, None)
             continue
-        cmd = adskip.prepare(cmd)                  # Twitch read through the ad-skipping relay, here next to ffmpeg
         with open(cwd.parent / "ffmpeg.log", "ab") as errlog:
             p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=errlog)
         procs[jid] = (run, p)
