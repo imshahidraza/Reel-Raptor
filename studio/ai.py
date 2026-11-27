@@ -109,6 +109,18 @@ def base_url() -> str:
     return c["base_url"] or PROVIDERS.get(c["provider"], ("", ""))[1]
 
 
+def _address(provider_id: str, address: str) -> str:
+    """The address requests really go to: the one given, or else the service's usual one."""
+    return (str(address or "").strip() or PROVIDERS.get(provider_id, ("", ""))[1]).rstrip("/")
+
+
+def _saved_key_for(c: dict, provider_id: str, address: str) -> str:
+    """The key already saved, but only for the same service at the same address. Otherwise anyone who can open the
+    settings could point the address at their own server and have the key sent to them."""
+    same = c["provider"] == provider_id and _address(provider_id, address) == _address(c["provider"], c["base_url"])
+    return c["key"] if same else ""
+
+
 def ready() -> bool:
     c = current()
     return bool(c["provider"] in PROVIDERS and c["models"] and base_url() and (c["key"] or c["provider"] in NO_KEY))
@@ -144,7 +156,10 @@ def save(provider_id: str, model_ids, address: str = "", new_key=None) -> dict:
     if p == "custom" and not address:
         raise ValueError("A custom service needs its address, for example http://127.0.0.1:1234/v1")
     old = current()
-    k = old["key"] if new_key is None and old["provider"] == p else str(new_key or "").strip()[:400]
+    k = _saved_key_for(old, p, address) if new_key is None else str(new_key or "").strip()[:400]
+    if new_key is None and not k and old["key"] and old["provider"] == p:
+        raise ValueError("The address changed, so paste the key again. A saved key is only sent to the address "
+                         "it was saved for.")
     if not k and p not in NO_KEY:
         raise ValueError("Paste the key for this service.")
     with _lock:
@@ -180,8 +195,8 @@ def list_models(provider_id=None, address=None, with_key=None) -> list:
     p = ALIASES.get(str(provider_id or c["provider"]).lower(), str(provider_id or c["provider"]).lower())
     if p not in PROVIDERS:
         raise ValueError("Choose one of the AI services in the list.")
-    k = str(with_key or "").strip() or (c["key"] if c["provider"] == p else "")
     base = str(address or "").strip().rstrip("/") or (c["base_url"] if c["provider"] == p else "") or PROVIDERS[p][1]
+    k = str(with_key or "").strip() or _saved_key_for(c, p, base)
     if not base:
         raise ValueError("Enter the service's address first.")
     how = PROVIDERS[p][2]

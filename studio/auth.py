@@ -199,8 +199,18 @@ def _create(email: str, name: str, password_hash=None, google_sub=None):
     return get_user(uid), first
 
 
+def may_sign_up(email: str):
+    """Raise unless the owner lets this address create a new account (see config.SIGNUPS)."""
+    if config.SIGNUPS == "open":
+        return
+    if config.SIGNUPS == "list" and email.strip().lower() in config.ALLOWED_EMAILS:
+        return
+    raise AuthError("New accounts are limited on this site. Ask the owner to add your email address.")
+
+
 def signup(email: str, password: str, name: str = ""):
     """A new account with an email and password. Only a salted scrypt hash of the password is kept."""
+    may_sign_up(email)
     _check_password_rules(password)
     return _create(email, name, password_hash=hash_password(password))
 
@@ -397,6 +407,7 @@ def google_finish(code: str, state: str):
         mark_verified(u.id)
         save_photo(u.id, pic)
         return get_user(u.id), False, st[1]
+    may_sign_up(email)
     u, first = _create(email, info.get("name") or "", google_sub=info["sub"])
     save_photo(u.id, pic)
     return u, first, st[1]

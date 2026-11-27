@@ -2,6 +2,7 @@
 Runs against the code directly, with its own empty data folder: nothing outside it is touched."""
 import os, sys, tempfile, time
 os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-hard-"); os.environ["DATABASE_URL"] = ""
+os.environ["PEAKCUT_SIGNUPS"] = "open"      # who may sign up is covered by tests/test_security.py
 os.environ["PEAKCUT_TRUST_PROXY"] = "1"; os.environ["PEAKCUT_CLIENT_IP_HEADER"] = "CF-Connecting-IP"
 os.environ["GOOGLE_CLIENT_ID"] = "id"; os.environ["GOOGLE_CLIENT_SECRET"] = "secret"
 sys.path.insert(0, ".")

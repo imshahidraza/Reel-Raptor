@@ -173,6 +173,13 @@ SESSION_DAYS = int(env("PEAKCUT_SESSION_DAYS", "30"))
 # on your own computer. On a server that other people can reach, set PEAKCUT_ACCOUNTS=1: everyone then signs up
 # and signs in, and each person only sees their own videos.
 ACCOUNTS = env("PEAKCUT_ACCOUNTS", "0") == "1"
+# With sign-in off, PeakCut only starts when it can be reached from this computer alone. To run it open on a network
+# you trust (your home Wi-Fi, a private VPN), say so with PEAKCUT_ALLOW_OPEN=1.
+ALLOW_OPEN = env("PEAKCUT_ALLOW_OPEN", "0") == "1"
+# Who may create an account when sign-in is on. "list" (the default): only the addresses in PEAKCUT_ALLOWED_EMAILS.
+# "open": anyone who finds the site, who can then use your AI key. "closed": nobody new.
+SIGNUPS = (env("PEAKCUT_SIGNUPS") or "list").strip().lower()
+ALLOWED_EMAILS = frozenset(e.strip().lower() for e in env("PEAKCUT_ALLOWED_EMAILS", "").split(",") if e.strip())
 # The two buttons along the top of the dashboard: the project's code, and where to follow its maker (feedback goes
 # there too). Set either to an empty value to hide that button, or point them at your own pages in a fork.
 REPO_URL = env("PEAKCUT_REPO_URL", "https://github.com/haziqahmedqasmi/peakcut").strip()

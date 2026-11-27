@@ -148,6 +148,7 @@ $("google").href = "/auth/google/start?next=" + encodeURIComponent(dest);
 const fail = m => { $("err").textContent = m; $("err").classList.add("on"); };
 const qs = new URLSearchParams(location.search);
 if (qs.get("error") === "google") fail("Google sign-in didn't finish. Try again, or use your email.");
+if (qs.get("error") === "closed") fail("New accounts are limited on this site. Ask the owner to add your email address.");
 if (qs.get("verify_error")) fail(qs.get("verify_error"));
 if (qs.get("confirm")) fail("Confirm your email first. Sign in and we'll send you a new link.");
 if (qs.get("verified")) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Email confirmed. Sign in to start clipping."; $("f").prepend(n); }

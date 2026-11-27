@@ -750,8 +750,8 @@ def google_callback(request: Request, code: str = "", state: str = "", error: st
     try:
         auth.throttle("google:" + _ip(request), 30, 600)
         user, first, nxt = auth.google_finish(code, state)
-    except auth.AuthError:
-        return RedirectResponse("/login?error=google", 303)
+    except auth.AuthError as e:
+        return RedirectResponse("/login?error=" + ("closed" if "New accounts are limited" in str(e) else "google"), 303)
     return _signed_in(request, user, first, redirect=nxt)
 
 
@@ -2587,7 +2587,23 @@ def _wait_for_port(seconds: int = 40):
             s.close()
 
 
+def unsafe_to_start() -> str:
+    """Why this setup must not start, or "" when it is fine. With sign-in off, whoever reaches the page is the
+    owner, so it must only be reachable from this computer unless the owner asked for more."""
+    if config.ACCOUNTS or config.ALLOW_OPEN:
+        return ""
+    local = ("127.0.0.1", "localhost", "::1")
+    if config.HOST in local and (urlparse(config.PUBLIC_URL).hostname or "") in local:
+        return ""
+    return ("PeakCut did not start: sign-in is off, but this setup lets other computers reach it, and each of them "
+            "would be the owner.\n  Turn sign-in on with PEAKCUT_ACCOUNTS=1 (recommended), or keep PEAKCUT_HOST=127.0.0.1.\n"
+            "  Only on a network you fully trust, set PEAKCUT_ALLOW_OPEN=1.")
+
+
 def main():
+    why = unsafe_to_start()
+    if why:
+        raise SystemExit("\n  " + why + "\n")
     if os.environ.pop("PEAKCUT_RESTARTING", ""):
         _wait_for_port()
     print(f"\n  PeakCut is running:  {config.PUBLIC_URL}\n")
