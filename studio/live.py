@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import (alerts, auth, brain, capture, config, creators, ctx, facecam, games, hashtags, jobs, load, media,
+from . import (adskip, alerts, auth, brain, capture, config, creators, ctx, facecam, games, hashtags, jobs, load, media,
                render, transcribe, usage)
 
 # ":username!user@host PRIVMSG #channel :the message"
@@ -458,7 +458,7 @@ class Session:
             for u in info["urls"]:
                 # a live list of pieces (HLS) is read from its newest piece, not three back, so the recording (and
                 # "what was just said") runs about 6 s closer to what viewers see
-                cmd += (["-live_start_index", "-1"] if ".m3u8" in u else []) + ["-i", u]
+                cmd += (["-live_start_index", "-1"] if ".m3u8" in u else []) + ["-i", adskip.url(u)]   # Twitch ads left out (adskip.py)
             a_in = "1:a:0" if len(info["urls"]) > 1 else "0:a:0"
             # Pieces are cut by the wall clock (-segment_atclocktime), not by the stream's own clock. Twitch opens with
             # a 30-second ad and then starts the real stream hours ahead on its clock; cutting by that clock, ffmpeg

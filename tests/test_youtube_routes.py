@@ -71,7 +71,7 @@ def section_refused(x):  # the same refusal when only a stretch is fetched (thro
 
 
 check("...also when only a stretch of the video is fetched", media._yt(YT, section_refused), "via")
-check("...and that counts as YouTube refusing, for the offer to upload the file", media.note_refusal(YT, "unable to download video data: HTTP Error 403: Forbidden"))
+check("...and that counts as YouTube refusing, for the one-click download offer", media.note_refusal(YT, "unable to download video data: HTTP Error 403: Forbidden"))
 
 reset(["http://10.0.0.4:8888"])
 

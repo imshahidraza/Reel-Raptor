@@ -2603,11 +2603,16 @@ function playerSrc(k, e) {
   if (k === "kick") return `https://player.kick.com/${encodeURIComponent(e)}?muted=true&autoplay=true`;
   return "";
 }
-// YouTube wouldn't hand a video over: a next step, not an error. The person uploads the video file instead.
+// YouTube wouldn't hand a video over: a next step, not an error. The same link with "ss" before youtube.com opens a
+// download page for that exact video; the downloaded file comes back through the normal upload.
+const ytId = u => { try { const x = new URL(u); return x.hostname.endsWith("youtu.be") ? x.pathname.slice(1).split("/")[0]
+  : x.searchParams.get("v") || (x.pathname.match(/^\/(?:live|shorts|embed)\/([\w-]{6,})/) || [])[1] || ""; } catch { return ""; } };
+const ssLink = u => { const id = ytId(u); return id ? `https://www.ssyoutube.com/watch?v=${encodeURIComponent(id)}` : u.replace(/\/\/(www\.|m\.)?youtube\.com/, "//www.ssyoutube.com"); };
 const isYtRefused = j => /^YouTube (didn't hand|isn't letting)/.test(j.error || "") && j.source?.type === "url";
-const getVid = j => `<div class="getvid"><span class="nc-ic">${ic("up")}</span><div><b>Upload this video instead</b>
-    <span>YouTube didn't hand this one over. If it's your video or you have permission to use it, upload the file here. Your settings stay the same.</span></div>
-  <div class="gv-act"><button class="btn primary" data-act="regetfile" data-j="${esc(j.id)}">${ic("up")}Upload the file</button></div></div>`;
+const getVid = j => `<div class="getvid"><span class="nc-ic">${ic("down")}</span><div><b>One quick step to get this video</b>
+    <span>YouTube didn't hand this one over. Download it in one click, then upload the file here. Your settings stay the same.</span></div>
+  <div class="gv-act"><a class="btn" href="${ssLink(j.source.url)}" target="_blank" rel="noopener noreferrer">${ic("down")}Download video</a>
+    <button class="btn primary" data-act="regetfile" data-j="${esc(j.id)}">${ic("up")}Upload it</button></div></div>`;
 // Posting needs at least one platform's app set up on this server (Settings, Connected apps, by an admin). Until then
 // people who aren't admins see a short note instead of posting controls; the admin sees how to set it up.
 const postSoon = () => !S.status.user?.is_admin && !Object.values(S.status.connect || {}).some(Boolean);
@@ -6354,7 +6359,7 @@ document.addEventListener("click", async e => {
     if (a === "regetfile") {            // the file of a video YouTube would not hand over: into the box on Home
 
       if (S.view !== "overview") go("overview");
-      $("#file").click(); toast("Choose the video file, then press Make clips.");
+      $("#file").click(); toast("Choose the video you downloaded, then press Make clips.");
       return;
     }
     if (a === "addmore") { const u = $("#url"); return u && !u.value ? (u.focus(), toast("Paste another link, or drop a file anywhere on the box.")) : $("#file").click(); }

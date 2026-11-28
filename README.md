@@ -253,12 +253,22 @@ Reel Raptor started from PeakCut at commit
 pipeline, live recording, posting and most of the dashboard come from PeakCut. Changes in version 1.0:
 
 - New name, logo, colours, typography, landing page and email design.
-- Removed Twitch ad skipping and the link to a third-party video downloader.
 - Replaced the animated background code with plain CSS.
 - A saved AI key is no longer sent to a different service or address.
 - The server refuses to run without sign-in on an open network.
 - Sign-up is limited to listed email addresses by default; the Docker setup has accounts on.
 - Updated `yt-dlp` and `pillow`. Python 3.11 or newer is now required.
+
+## Twitch ads and refused YouTube videos
+
+Both of these come from PeakCut and work the same way here:
+
+- Twitch ad breaks are left out of live recordings (`studio/adskip.py`).
+- When YouTube refuses a video, the app offers a **Download video** button that opens `ssyoutube.com`, a download
+  site run by someone else. Reel Raptor has no control over what that site shows.
+
+Skipping ads and downloading videos this way can break Twitch's and YouTube's terms. Use them only where you have
+the right to.
 
 ## Credits
 
