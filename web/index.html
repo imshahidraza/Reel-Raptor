@@ -2231,7 +2231,9 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .lang-sel:hover{border-color:var(--brand)}.lang-sel svg{width:16px;height:16px;color:var(--dim);flex:none}
 .lang-sel select{flex:1;appearance:none;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;outline:none;min-width:0}
 .hq-note{display:flex;align-items:center;gap:7px;margin:8px 4px 0;font-size:12.5px;color:var(--dim)}
-.hq-note[hidden]{display:none}.hq-note svg{width:14px;height:14px;color:var(--brand-deep);flex:none}
+.clip-warn{display:flex;align-items:flex-start;gap:7px;margin:0;padding:7px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--brand-soft);font-size:12px;line-height:1.45;color:var(--text)}
+.clip-warn svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--brand-deep)}
+.hq-note[hidden]{display:none}.hq-note svg{width:14px;height:14px;color:var(--brand-deep);flex:none}.jtop>.hq-note{margin:0 4px 12px}
 
 .tp9-cam.styled{border:0}
 .tp9-cam.styled::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--cb,none);z-index:1;pointer-events:none}
@@ -3032,10 +3034,13 @@ document.addEventListener("keydown", e => {      // the suggestion rows are not 
 
 /* ---------------------------------------------------------------- What's new
    What this release contains, shown on the Updates page. */
-const WN_VER = "1.0.0";                      // the same string as config.RELEASE on the server
-const WN_TITLE = "Version 1.0";
+const WN_VER = "1.1.0";                      // the same string as config.RELEASE on the server
+const WN_TITLE = "Version 1.1";
 // post: only shown to people who can post from Reel Raptor yet
 const WN = [
+  {ic: "chat", t: "Hinglish captions on your own computer", tag: "New", d: "Add the Hinglish model in Settings, Speech models, then choose Hinglish when you add a Hindi video. The sound isn't sent anywhere."},
+  {ic: "bolt", t: "Better with Ollama", tag: "New", d: "Room for long transcripts is set up for you, and your graphics card is shared with the Hinglish model."},
+  {ic: "warn", t: "You're told when captions are rough", tag: "New", d: "If Gemini couldn't listen to a clip, the clip says so."},
   {ic: "scissors", t: "Clips from videos and live streams", d: "Add a file or a link, or follow a streamer. Reel Raptor picks the moments and cuts vertical shorts."},
   {ic: "bolt", t: "Your choice of AI", d: "Use a key from an AI service, or a model running on your own computer through Ollama."},
   {ic: "sliders", t: "Caption styles", d: "Word-by-word captions, a hook on top and your own look, saved as styles you can reuse."},
@@ -3612,13 +3617,14 @@ function drawAdd(variant) {
 const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Gameplay + facecam", podcast:"Podcast split"};
 /* The language spoken in the video picks which speech model writes the transcript. Languages other than English
    need their model downloaded once (Settings → Speech models). */
-const LANG_NATIVE = {ar:"العربية"};
+const LANG_NATIVE = {ar:"العربية", hi:"हिन्दी"};
+const modelSize = m => m.size_mb >= 1000 ? `up to ${(m.size_mb / 1000).toFixed(1)} GB` : `${m.size_mb} MB`;
 const speechLangs = () => S.status.speech || {en:{label:"English", state:"ready", size_mb:0}};
 const langName = k => { const m = speechLangs()[k]; return m ? m.label + (LANG_NATIVE[k] ? " · " + LANG_NATIVE[k] : "") : k; };
 function langSeg(val) {
   const L = speechLangs(); if (!L[val]) val = "en";
   return `<div class="ob"><div class="ot">Spoken language</div><input type="hidden" id="o_lang" value="${esc(val)}"><div class="seg" role="group" aria-label="Spoken language">${Object.entries(L).map(([k, m]) =>
-    `<button type="button" data-seg="o_lang" data-v="${esc(k)}" aria-pressed="${k === val}">${esc(langName(k))}<small>${k === "en" ? "Default" : m.state === "ready" ? "Ready" : m.state === "downloading" ? "Downloading" : `Adds ${esc(m.size_mb)} MB once`}</small></button>`).join("")}</div></div>`;
+    `<button type="button" data-seg="o_lang" data-v="${esc(k)}" aria-pressed="${k === val}">${esc(langName(k))}<small>${k === "en" ? "Default" : m.state === "ready" ? "Ready" : m.state === "downloading" ? "Downloading" : `Adds ${esc(modelSize(m))} once`}</small></button>`).join("")}</div></div>`;
 }
 function setLang(v) {   // when the creator is changed in the add bar, their language comes with them
   const i = $("#o_lang"); if (!i || !speechLangs()[v]) return;
@@ -3917,10 +3923,10 @@ function sendFile(f, who, opts = jobOptions()) {
 }
 function langNote(A, lang) {
   const sp = speechLangs()[lang], admin = S.status.user?.is_admin;
-  const onlyYT = !A.files.length && A.links.length && A.links.every(l => /youtu\.?be/i.test(l.url));
+  const onlyYT = lang !== "hi" && !A.files.length && A.links.length && A.links.every(l => /youtu\.?be/i.test(l.url));   // Hinglish is always written here
   $("#langnote")?.remove();
   $("#addform .composer-bar").insertAdjacentHTML("afterend", `<div class="note" id="langnote" style="margin:12px 0 0">${ic("down")}<span>
-    <b>${esc(sp.label)} needs its speech model first.</b> ${admin ? `It's about ${esc(sp.size_mb)} MB and is downloaded once. Your videos start as soon as it's here.` : `Ask your admin to add ${esc(sp.label)} in Settings → Speech models.`}
+    <b>${esc(sp.label)} needs its speech model first.</b> ${admin ? `It's ${esc(modelSize(sp))}, downloaded once. Your videos start as soon as it's here.` : `Ask your admin to add ${esc(sp.label)} in Settings → Speech models.`}
     ${onlyYT ? `<br><span class="sub">YouTube videos with their own ${esc(sp.label)} captions also work without it.</span>` : ""}
     <span class="row" style="margin-top:10px">${admin ? `<button type="button" class="btn sm primary" data-act="langdl" data-v="${esc(lang)}">Download and make clips</button>` : ""}
     ${onlyYT ? `<button type="button" class="btn sm" data-act="langgo" data-v="${esc(lang)}">Make clips with YouTube's captions</button>` : ""}
@@ -4036,6 +4042,8 @@ const clipDots = c => {
   Object.values(c.posts || {}).filter(p => p.status !== "cancelled").forEach(p => { if (!by[p.platform] || (rank[p.status] || 0) > (rank[by[p.platform].status] || 0)) by[p.platform] = p; });
   const ps = Object.values(by); if (!ps.length) return "";
   return `<span class="cdots">${ps.map(p => `<span class="cpb ${p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "wait"}" title="${esc(`${APPS_BAR[p.platform]?.[0] || ""} · ${p.status}`)}">${schPlat(p.platform)}</span>`).join("")}</span>`; };
+// A clip Gemini was meant to hear but couldn't (studio/jobs.py keeps why in listen_error): its words are rough.
+const ROUGH = "Gemini couldn't listen to this clip, so its captions come from a rough first transcript and may be wrong. To try again, wait a few minutes and add the video again.";
 function clipHtml(j, c) {
   const m = `/media/${j.id}/`, a = `data-j="${j.id}" data-c="${esc(c.id)}"`;
   const body = c.status === "done" ? `<img src="${m}${esc(c.cover)}?v=${c.version}" alt="" loading="lazy"><span class="veil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" fill="currentColor"/></svg></span></span>`
@@ -4047,6 +4055,7 @@ function clipHtml(j, c) {
       <span class="badge l ${scoreCls(c.score)}" title="${c.score ? "AI score" : "Made by hand"}">${c.score ? `Score ${c.score}` : "By hand"}</span><span class="badge r">${fmt(c.end - c.start)}</span>${clipDots(c)}</button>
     <div class="clip-body">
       <div class="ttl2" title="${esc(c.title || c.hook || "")}">${esc(c.title || c.hook || "Untitled clip")}</div>
+      ${c.status === "done" && c.listen_error ? `<p class="clip-warn" title="${esc(ROUGH)}">${ic("warn")}<span>Rough captions: Gemini couldn't listen</span></p>` : ""}
       ${c.status === "done" ? clipWhere(c) : ""}
       <div class="clip-foot">
         ${busyClip ? "" : `<label class="selck" title="Select this clip"><input type="checkbox" data-sel="${key}" ${sel().has(key) ? "checked" : ""} aria-label="Select this clip"></label>`}
@@ -4190,7 +4199,7 @@ function jobHtml(j) {
       ? `<div class="noclips"><span class="nc-ic">${ic("scissors")}</span><div><b>No clip-worthy moments found</b><span>The AI didn't rate any moment highly enough. Press Clip anyway and it looks again, closely, and makes clips from the best moments there are.</span></div>
           <button class="btn primary" data-act="clipanyway" data-j="${esc(j.id)}">${ic("scissors")}Clip anyway</button></div>`
       : j.status === "done" && !j.clips.length ? `<p class="sub">${esc(j.stage)}</p>` : ""}
-    ${j.error && isYtRefused(j) ? getVid(j) : j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${j.ai?.note ? `<p class="sub">${esc(j.ai.note)}</p>` : ""}`;
+    ${j.error && isYtRefused(j) ? getVid(j) : j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${j.ai?.note ? `<p class="sub">${esc(j.ai.note)}</p>` : ""}${j.speech_note ? `<p class="hq-note">${ic("warn")}<span>${esc(j.speech_note)}</span></p>` : ""}`;
 }
 /* ---- selecting several videos and clips: delete or download them together */
 const sel = () => (S.sel = S.sel || new Set());
@@ -4294,7 +4303,7 @@ function drawCreatorForm() {
   box.innerHTML = `<div class="card"><h2>Their stream</h2>
       <div class="chans">${channelRows(c)}</div>
       <div class="fields" style="margin-top:14px"><label class="sw span"><input type="checkbox" data-k="auto_watch" ${c.auto_watch ? "checked" : ""}><span>Record automatically when they go live<small>Checks straight away, then every two minutes.</small></span></label>
-        <label class="f">Language they speak<select data-k="lang">${opts(Object.fromEntries(Object.keys(speechLangs()).map(k => [k, langName(k)])), c.lang || "en")}</select><small class="sub" style="font-weight:400">Used for live recordings and as the choice for their videos.${(c.lang && c.lang !== "en" && speechLangs()[c.lang]?.state !== "ready") ? " Its speech model isn't added yet: see Settings → Speech models." : ""}</small></label></div></div>
+        <label class="f">Language they speak<select data-k="lang">${opts(Object.fromEntries(Object.keys(speechLangs()).map(k => [k, langName(k)])), c.lang || "en")}</select><small class="sub" style="font-weight:400">Used for live recordings and as the choice for their videos. Hinglish works for videos only, not for live recording.${(c.lang && c.lang !== "en" && speechLangs()[c.lang]?.state !== "ready") ? " Its speech model isn't added yet: see Settings → Speech models." : ""}</small></label></div></div>
     <div class="card"><h2>How the AI decides</h2><p class="help">Two separate AI checks. The words judge reads only what was said. The reaction judge sees only how loud the streamer got and how busy chat was, never the words.</p>
       <div class="fields">
         <label class="f">Check the live stream every<select data-k="ai_every_min">${opts({1:"1 minute", 2:"2 minutes", 3:"3 minutes", 5:"5 minutes", 10:"10 minutes"}, c.ai_every_min || 1)}</select><small class="sub" id="costhint" style="font-weight:400">${costHint(c.ai_every_min)}</small></label>
@@ -5906,7 +5915,7 @@ async function drawSettings() {
     if (tab === "speech") {
       const r = await api("/api/speech");
       body.innerHTML = `<section class="set-sec"><h2>Speech models</h2><p class="help">Reel Raptor writes down what is said in a video with a speech model that runs on this computer, one per language. English is always here. Add another language to clip videos spoken in it, then choose that language when adding a video, or on a creator's Setup.</p>
-        <div class="speech-list">${r.models.map(m => `<div class="speech-row"><div class="speech-info"><b>${esc(langName(m.lang))}</b><span class="sub">${esc(m.size_mb)} MB · ${esc(m.credit)}</span>
+        <div class="speech-list">${r.models.map(m => `<div class="speech-row"><div class="speech-info"><b>${esc(langName(m.lang))}</b><span class="sub">${esc(modelSize(m))} · ${esc(m.credit)}</span>
             ${m.state === "downloading" ? `<div class="bar"><i style="width:${m.percent}%"></i></div>` : ""}${m.error && m.state === "missing" ? `<span class="sub" style="color:var(--bad)">The last download failed. Check the internet connection and try again.</span>` : ""}</div>
           <div class="row">${m.state === "ready" ? `<span class="pill ok">${ic("check")}Ready</span>${m.default ? "" : `<button class="btn sm ghost" data-act="speechdel" data-v="${esc(m.lang)}">${ic("trash")}Remove</button>`}`
             : m.state === "downloading" ? `<span class="pill">Downloading ${esc(m.percent)}%</span>`
@@ -6043,6 +6052,7 @@ function drawClipDlg(full) {
           <span>${fmt(c.end - c.start)}${cr ? ` · ${esc(cr.name)}` : ""}${c.score ? ` · Score ${c.score}` : ""}</span>
           ${cp ? `<span class="ce3-camp cc${cp.color}"><i></i>${esc(cp.name)}</span>` : ""}</div>
           <button class="btn icon ghost sm" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
+        ${c.listen_error ? `<p class="clip-warn">${ic("warn")}<span>${esc(ROUGH)} What went wrong: ${esc(c.listen_error)}</span></p>` : ""}
         <div class="ce3-f"><label>Title <small id="cdsaved"></small><button type="button" class="btn sm ghost ce3-ai" data-act="writetext">${ic("bolt")}Write again with AI</button></label><input data-tx="title" maxlength="100" value="${esc(c.title)}" placeholder="What the post is called"></div>
         <div class="ce3-f"><label>Caption</label><textarea data-tx="description" rows="3" maxlength="2000" placeholder="Write a caption">${esc(c.description)}</textarea></div>
         <div class="ce3-f"><label>Hashtags</label><input data-tx="hashtags" value="${esc((c.hashtags || []).map(t => "#" + t).join(" "))}" placeholder="#gaming #clips"></div>

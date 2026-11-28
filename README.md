@@ -13,6 +13,8 @@ Built on the open-source [PeakCut](https://github.com/haziqahmedqasmi/peakcut) p
 - **Clips from videos.** Upload a file or paste a YouTube, Twitch or Kick link. The speech is written out, an AI
   picks the moments worth watching, and each one is cut to 9:16.
 - **Captions and headlines.** Word-by-word captions, a headline on top, ready-made styles and your own.
+- **Hinglish.** Hindi speech with English mixed in, written in Roman letters by a model on your computer
+  ([set it up](#hinglish-captions-on-your-computer)).
 - **Live clipping.** Records a stream as it runs and clips it before it ends.
 - **A workspace per creator.** Channels, clip settings, posting rules and activity for each one.
 - **Posting and scheduling.** YouTube, Instagram and TikTok, through developer apps you register yourself
@@ -24,10 +26,10 @@ Built on the open-source [PeakCut](https://github.com/haziqahmedqasmi/peakcut) p
 
 | | |
 |---|---|
-| Version | 1.0 |
-| Speech on your own machine | English and Arabic |
-| Hindi and Urdu in Roman letters (Hinglish) | Only with Gemini, which can listen to each clip |
-| Next | Hinglish speech recognition on your own machine, then a new interface in Next.js |
+| Version | 1.1 |
+| Speech on your own machine | English, Arabic and Hinglish (Hindi in Roman letters) |
+| Hinglish on your own machine | New. Accuracy and speed have not been measured yet. Videos only, not live recording |
+| Next | A new interface in Next.js |
 
 ## Run it on Windows 11
 
@@ -76,6 +78,8 @@ py -3.12 -m venv .venv
 The first start downloads the English speech model (about 480 MB). Then open http://127.0.0.1:8765. There is no
 sign-in on your own computer. Keep the PowerShell window open while you use it; `Ctrl+C` stops it.
 
+For Hindi videos, see [Hinglish captions](#hinglish-captions-on-your-computer).
+
 ### Mac or Linux
 
 You need Python 3.11, 3.12 or 3.13, Git and `ffmpeg` (`brew install ffmpeg` or `sudo apt install ffmpeg`).
@@ -98,14 +102,18 @@ data folder on your machine.
 
 ### With Ollama (no key)
 
-1. Install [Ollama](https://ollama.com) and download a model, for example `ollama pull qwen3:8b`. Any chat model
+1. Install [Ollama](https://ollama.com) and download a model, for example `ollama pull qwen3.5:4b`. Any chat model
    you have downloaded can be chosen.
-2. In the Ollama app, open **Settings** and raise **Context length** to about 16k. Ollama starts at
-   [4k on graphics cards under 24 GB](https://docs.ollama.com/context-length), which is too small for a transcript.
-3. On the AI page pick **Ollama**, press **Find models**, choose your model, then **Save and test**.
+2. On the AI page pick **Ollama**, press **Find models**, choose your model, then **Save and test**.
+
+Reel Raptor asks Ollama for room for 16,000 tokens (more for a very long transcript), so there is no setting to
+change in the Ollama app. `REELRAPTOR_OLLAMA_CONTEXT` changes the figure.
 
 `ollama ps` shows whether the model fits on your graphics card. If part of it runs on the processor, it is slower:
-use a smaller model or a shorter context.
+use a smaller model. On an 8 GB card, start with a model whose download is about 5 GB or less.
+
+A small model on your own computer may pick weaker moments and write plainer titles than a large cloud model. Try
+the same video with each and compare.
 
 ### Settings in a file
 
@@ -137,11 +145,42 @@ REELRAPTOR_AI_KEY=your-key-here
   in order.
 - You pay a cloud AI service directly for what you use. The **AI** page shows requests and tokens for each video.
 
+### Hinglish captions on your computer
+
+[Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex) by Oriserve writes Hindi
+speech, with the English mixed into it, in Roman letters.
+
+1. Add the model once, in **Settings, Speech models**, or in PowerShell:
+
+```powershell
+.venv\Scripts\python -m studio.fetch_model hi
+```
+
+It downloads up to 3.2 GB, needs about 6 GB of free space while it is prepared, and carries on where it stopped if
+the connection drops.
+
+2. When you add a video, open **Options** and choose **Hinglish** under Spoken language. A YouTube video that YouTube
+   marks as Hindi uses it by itself once the model is added.
+
+For these videos the captions are the model's words as it wrote them. No sound is sent to Gemini, and no AI rewrites
+the captions. The AI you chose still reads the transcript to pick moments and write titles. To compare with Gemini's
+listening, upload the same video as a file with **English** (the default) chosen.
+
+An NVIDIA graphics card is used when there is one. If it can't be used, the processor does the work more slowly, and
+the video says so. When Ollama runs on the same computer, the two take turns on the graphics card. Set
+`REELRAPTOR_GPU_SHARE=1` if your card has room for both at once.
+
+Live recordings don't use this model yet.
+
 ### What leaves your computer
 
 Speech is written out on your own machine. A cloud AI service receives text from your video, and may be sent still
 frames from it to find the face camera. Gemini can also be sent short pieces of audio, to set the cut and the
-captions. With Ollama or LM Studio the AI work stays on your computer.
+captions (not for videos written down by the Hinglish model). With Ollama or LM Studio on the same computer, the AI
+work stays on your computer.
+
+If Gemini can't listen to a clip (a limit was reached, say), the clip is still made from the rough transcript and is
+marked **Rough captions**. Add the video again later to try again.
 
 ### Videos in Arabic
 
@@ -186,8 +225,8 @@ python -m studio.admin grant you@example.com
 | `tests/` | Tests that run against a throwaway copy of the app |
 | `deploy/`, `Dockerfile`, `docker-compose.yml` | One-server setup with PostgreSQL and HTTPS |
 
-Video work is done with `ffmpeg` and `yt-dlp`, speech with `sherpa-onnx`. [AGENTS.md](AGENTS.md) is a short map of
-the code.
+Video work is done with `ffmpeg` and `yt-dlp`. Speech is written out with `sherpa-onnx` (English, Arabic) and
+`faster-whisper` (Hinglish). [AGENTS.md](AGENTS.md) is a short map of the code.
 
 ## Where your videos and clips are kept
 
@@ -250,7 +289,16 @@ post, and for following the terms of the sites you fetch from and post to.
 
 Reel Raptor started from PeakCut at commit
 [`604b7af`](https://github.com/haziqahmedqasmi/peakcut/commit/604b7afd16e907b079b234064c3554a8b472ff32). The clip
-pipeline, live recording, posting and most of the dashboard come from PeakCut. Changes in version 1.0:
+pipeline, live recording, posting and most of the dashboard come from PeakCut.
+
+Changes in version 1.1:
+
+- Hinglish speech recognition on your own computer, with its model download and conversion, run in a separate process.
+- Ollama is called through its own API with room for long transcripts, and shares the graphics card by turns.
+- Clips that Gemini couldn't listen to are marked, with the reason.
+- Fixed unreadable step labels in the tour.
+
+Changes in version 1.0:
 
 - New name, logo, colours, typography, landing page and email design.
 - Replaced the animated background code with plain CSS.
@@ -277,6 +325,9 @@ the right to.
 | Original application | [PeakCut](https://github.com/haziqahmedqasmi/peakcut) contributors | MIT |
 | English speech model | NVIDIA Parakeet TDT 0.6b v2 | CC-BY-4.0 |
 | Arabic speech model | NVIDIA FastConformer Arabic, converted for sherpa-onnx (`tools/export_arabic_model.py`) | CC-BY-4.0 |
+| Hinglish speech model | [Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex) by Oriserve, converted on your computer to another file format at 16-bit precision | Apache-2.0 |
+| Hinglish speech engine | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [CTranslate2](https://github.com/OpenNMT/CTranslate2) | MIT |
+| Graphics card library on Windows | NVIDIA cuBLAS, installed by pip | NVIDIA's own licence |
 | Face detection model | [YuNet](studio/models/LICENSE-yunet.txt) by Shiqi Yu | MIT |
 | Caption emoji | [Microsoft Fluent Emoji](studio/emoji/LICENSE) | MIT |
 | Caption fonts | In `studio/fonts/`, with each licence text beside them | SIL OFL 1.1 or Apache 2.0 |

@@ -289,7 +289,7 @@ OUT_W, OUT_H, OUT_FPS = 1080, 1920, 30
 
 # The release people are told about: the Updates page (web/index.html WN_VER is the same string), the "new version"
 # note an open page shows when it is older than this, and, when switched on, a bell notice every account gets once.
-RELEASE = "1.0.0"
+RELEASE = "1.1.0"
 RELEASE_NOTICE = env("REELRAPTOR_RELEASE_NOTICE", "0") == "1"
 
 # https served by Reel Raptor itself, without a web server in front: both files set, and the site answers on https.

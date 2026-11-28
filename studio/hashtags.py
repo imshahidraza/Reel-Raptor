@@ -27,6 +27,11 @@ these they thing things think this those though through time too took try under 
 well went were what when where whether which while who whole why will with without won would yeah yes you your
 hai kya yaar nahi nahin bhai toh aur mein tha kar karo kiya ho hain bhi koi abhi main mera tera apna isko usko jab tab phir
 woh wo ye yeh hum tum aap kuch sab bohot bahut matlab accha acha theek lekin par kyun kaise
+mujhe tujhe unko unhe iska uska iske uske apne apni humara tumhara yaha yahan waha wahan idhar udhar aisa aise waisa waise
+jaise kaisa kaisi kitna kitne kuchh thoda zyada jyada bilkul wahi yahi isliye kyunki kyonki agar magar sirf saath pehle
+baad aaj dekh dekha dekho dekhte gaya gayi gaye raha rahi rahe karna karte karta karke karenge diya liya hoga hogi honge
+hota hoti hote hua hui hue wala wale wali sahi arre arey haan chahiye chahta pata laga lagta lagi bola bolo bolta bata
+batao sakta sakte sakti paas andar bahar chalo chal abhi kabhi sabhi
 actual actually literally basically honestly probably definitely obviously seriously totally bro dude man chat stream video
 fuck fucking fucked shit damn bitch bitches ass dick pussy sex nigga nigger niggas porn rape
 """.split())

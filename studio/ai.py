@@ -5,9 +5,11 @@
     REELRAPTOR_AI_MODELS     one or more model ids, comma separated, tried in this order
     REELRAPTOR_AI_KEY        your key (or REELRAPTOR_AI_KEY_FILE, a file holding it)
     REELRAPTOR_AI_BASE_URL   only for "custom" (any service that speaks the OpenAI chat format), or to override
+    REELRAPTOR_OLLAMA_CONTEXT  how much text an Ollama model is given room for, in tokens (default 16384)
 
 Every service is asked for the same thing: JSON that follows a small schema. Gemini takes the schema directly.
 The others are told the schema in the prompt and asked for a JSON object, which works with any chat model.
+Ollama is spoken to in its own way, which allows setting the context size and holding the model to the schema.
 
 One picture can also be shown (`see`), which is how the webcam is looked for on a gaming stream. A model that
 cannot look at pictures answers with something else, and that is simply taken as "it did not look".
@@ -480,6 +482,8 @@ def call(model: str, prompt: str, schema: dict, timeout: float | None = None, te
     how = PROVIDERS[provider()][2]
     if how == "gemini":
         return _gemini(model, prompt, schema, timeout, temperature, images=images, thinking=thinking)
+    if provider() == "ollama":
+        return _ollama(model, prompt, schema, timeout, temperature, images=images)
     return {"openai": _openai, "anthropic": _anthropic}[how](model, prompt, schema, timeout, temperature, images=images)
 
 
@@ -597,6 +601,16 @@ def see(prompt: str, image: bytes, timeout: float | None = None) -> tuple[str, i
         u = data.get("usage") or {}
         return text, int(u.get("input_tokens") or 0), int(u.get("output_tokens") or 0)
     headers = {"Authorization": f"Bearer {key()}"} if key() else {}
+    if provider() == "ollama":           # the same room as for text, so Ollama doesn't load the model afresh for it
+        r = _ollama_post({"model": model, "stream": False, "think": False, "keep_alive": "5m",
+                          "messages": [{"role": "user", "content": prompt, "images": [b64]}],
+                          "options": {"num_ctx": _ollama_context(prompt), "num_predict": 1024}}, headers, timeout)
+        if not _not_ollama(r):
+            if r.status_code != 200:
+                _fail(r, model)
+            data = r.json()
+            return (str((data.get("message") or {}).get("content") or ""),
+                    int(data.get("prompt_eval_count") or 0), int(data.get("eval_count") or 0))
     body = {"model": model, "stream": False, "messages": [{"role": "user", "content": [
         {"type": "text", "text": prompt},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}}]}]}
@@ -721,6 +735,74 @@ def _openai(model, prompt, schema, timeout=None, temperature=0.4, images=None):
     data = _openai_body(r)
     u = data.get("usage") or {}
     return _parse(data["choices"][0]["message"].get("content")), int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
+
+
+# ---------------------------------------------------------------- Ollama, on this computer or another
+# Its OpenAI-style address can't set the context size, and Ollama's own default (4k tokens on cards under 24 GB) is
+# too small for fifteen minutes of transcript: it would silently drop the beginning. So its own chat address is used.
+OLLAMA_WAIT = 600          # a laptop may need minutes: the model loads, reads a long transcript, then writes
+
+
+def ollama_root() -> str:
+    """Ollama's address without the /v1 its OpenAI-style routes live under."""
+    return re.sub(r"/v1$", "", base_url())
+
+
+def _ollama_context(prompt: str) -> int:
+    """Tokens of room to ask for. The same figure nearly every time, because a changed one makes Ollama reload the
+    model; more only for a prompt that wouldn't fit (about 3 characters a token, plus the answer)."""
+    try:
+        usual = max(2048, int(os.environ.get("REELRAPTOR_OLLAMA_CONTEXT") or 16384))
+    except ValueError:
+        usual = 16384
+    needed = len(prompt) // 3 + 4096
+    return usual if needed <= usual else max(usual, min(32768, (needed // 8192 + 1) * 8192))
+
+
+def _ollama_post(body: dict, headers: dict, timeout=None):
+    """One request to Ollama's own address, holding the graphics card while it answers. Asked again without a setting
+    that the model, or an older Ollama, refuses."""
+    from . import gpu
+    with gpu.ai_turn():
+        for _ in range(3):
+            r = httpx.post(f"{ollama_root()}/api/chat", json=body, headers=headers, timeout=timeout or OLLAMA_WAIT)
+            refused = r.text.lower() if r.status_code in (400, 500) else ""
+            if "think" in refused and "think" in body:          # a model that has no thinking to turn off
+                del body["think"]
+            elif ("format" in refused or "grammar" in refused or "schema" in refused) and body.get("format", "json") != "json":
+                body["format"] = "json"                         # an older Ollama: any JSON, the shape told in words
+            else:
+                break
+    return r
+
+
+def _not_ollama(r) -> bool:
+    """Not really Ollama at that address, only something that talks like it: it has no such page."""
+    return r.status_code == 404 and "model" not in r.text.lower()
+
+
+def _ollama(model, prompt, schema, timeout=None, temperature=0.4, images=None):
+    headers = {"Authorization": f"Bearer {key()}"} if key() else {}
+    text = _wrapped(prompt, schema)
+    message = {"role": "user", "content": text}
+    if images:
+        message["images"] = [base64.b64encode(raw).decode() for raw, _typ in images]
+    body = {"model": model, "messages": [message], "stream": False, "think": False, "keep_alive": "5m",
+            "format": {"type": "object", "properties": {"items": _json_schema(schema)}, "required": ["items"]},
+            "options": {"temperature": temperature, "num_ctx": _ollama_context(text), "num_predict": 8192}}
+    r = _ollama_post(body, headers, timeout)
+    if _not_ollama(r):
+        return _openai(model, prompt, schema, timeout, temperature, images=images)
+    if r.status_code != 200:
+        _fail(r, model)
+    sent = wrote = 0
+    try:
+        data = r.json()
+        sent, wrote = int(data.get("prompt_eval_count") or 0), int(data.get("eval_count") or 0)
+        answer = data.get("message") or {}
+        return _parse(answer.get("content") or answer.get("thinking")), sent, wrote
+    except (ValueError, AttributeError, AIError) as e:
+        raise Unreadable("The AI's answer could not be read.", sent, wrote) from e
 
 
 def _anthropic(model, prompt, schema, timeout=None, temperature=0.4, images=None):

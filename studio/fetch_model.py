@@ -2,7 +2,8 @@
 
 English comes first and by itself, the first time it is needed (about 480 MB). The others are only downloaded when
 someone asks for them, from Settings -> Speech models or when adding a video in that language. To add a language,
-add a row to MODELS: any NVIDIA NeMo transducer model exported for sherpa-onnx works the same way.
+add a row to MODELS: any NVIDIA NeMo transducer model exported for sherpa-onnx works the same way. Hinglish is the
+exception: a Whisper model run by faster-whisper (studio/hinglish.py downloads it, studio/whisper_engine.py runs it).
 
 A model is unpacked next to where it will live and moved into place only when it is whole, so a download that was
 cut off can never leave half a model behind. When a model's fingerprint (SHA-256) is known, the downloaded file is
@@ -15,7 +16,7 @@ import threading
 import time
 import urllib.request
 
-from . import config, safe
+from . import config, hinglish, safe
 
 _SHERPA = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
 
@@ -27,7 +28,11 @@ MODELS = {
            "Parakeet TDT 0.6b v2 by NVIDIA (CC-BY-4.0)", ""),
     "ar": ("Arabic", config.ASR_MODEL_AR, config.ASR_MODEL_AR_URL, 107,
            "FastConformer Arabic by NVIDIA (CC-BY-4.0)", config.ASR_MODEL_AR_SHA256),
+    # up to this much is downloaded; the finished model on disk is about half
+    "hi": ("Hinglish", hinglish.FOLDER, f"{hinglish.SITE}/{hinglish.REPO}", 3200,
+           "Whisper-Hindi2Hinglish-Apex by Oriserve (Apache-2.0)", ""),
 }
+WHISPER = ("hi",)          # run by faster-whisper, only on this computer
 DEFAULT = "en"
 WAIT = 60   # seconds of silence from the connection before giving up, so a stalled download cannot hang everything
 
@@ -43,6 +48,11 @@ def known(lang) -> bool:
     return lang in MODELS
 
 
+def whisper(lang) -> bool:
+    """Is this language written down by the Whisper model (Hinglish) rather than by sherpa-onnx?"""
+    return lang in WHISPER
+
+
 def label(lang) -> str:
     return MODELS[lang][0] if lang in MODELS else str(lang)
 
@@ -54,6 +64,8 @@ def folder(lang: str = DEFAULT):
 def ready(lang: str = DEFAULT) -> bool:
     """Is the whole model there: the word list and all three parts?"""
     d = folder(lang)
+    if whisper(lang):
+        return hinglish.ready(d)
     if not (d / "tokens.txt").is_file():
         return False
     return all(any(d.glob(f"{part}*.onnx")) for part in ("encoder", "decoder", "joiner"))
@@ -96,7 +108,27 @@ def _save(lang: str, dest) -> str:
     return digest.hexdigest()
 
 
+def _fetch_hinglish(lang: str):
+    st = state[lang]
+    st.update(doing=True, percent=0, error="")
+    print(f"\n  Downloading the {label(lang)} speech model (one time, up to {MODELS[lang][3] / 1000:.1f} GB)...\n", flush=True)
+    config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        hinglish.install(folder(lang), lambda pc: st.update(percent=pc))
+        st["percent"] = 100
+        print(f"  {label(lang)} speech model ready.\n", flush=True)
+    except Exception as e:  # noqa: BLE001
+        st["error"] = safe.friendly(e, 300)
+        raise RuntimeError(f"Reel Raptor couldn't get its {label(lang)} speech model. Check the internet connection and free "
+                           f"disk space, then try again (a download carries on where it stopped), or run python -m "
+                           f"studio.fetch_model {lang} to see what goes wrong. What it reported: {st['error']}") from e
+    finally:
+        st["doing"] = False
+
+
 def _fetch(lang: str):
+    if whisper(lang):
+        return _fetch_hinglish(lang)
     name, size, want = MODELS[lang][1], MODELS[lang][3], MODELS[lang][5]
     st = state[lang]
     st.update(doing=True, percent=0, error="")

@@ -680,6 +680,12 @@ def _listen(job, clip, src: Path, off: float, words: list):
                 **({} if caps else {"raw": True})})     # not proofread: done if the captions are turned on later
 
 
+def _own_captions(job) -> bool:
+    """Is the speech written down by the Hinglish model here? Then its words are the captions: the clip's sound isn't
+    sent anywhere, and no AI rewrites them."""
+    return fetch_model.whisper(_speech(job))
+
+
 def can_listen() -> bool:
     """May a decided clip be heard by the AI (studio/brain.listen)? That sends the clip's sound, which only Gemini
     takes, so with any other provider the clip is made with the local speech-to-text words, as they are."""
@@ -748,7 +754,8 @@ def render_one(job, clip, words):
             raise RuntimeError("The original video is no longer kept, so this clip can't be made again. Add the video again to get new clips from it.")
         if not clip.get("src"):
             clip["end"] = min(clip["end"], job["duration"])
-        if not clip.get("heard") and not clip.get("version") and not clip.get("listen_error") and can_listen():
+        if not clip.get("heard") and not clip.get("version") and not clip.get("listen_error") and can_listen() \
+                and not _own_captions(job):
             try:                         # the first time only: a clip someone has re-trimmed keeps their cut
                 usage.set_context(job.get("creator"), job.get("title") or "")
                 _listen(job, clip, src, off, words)
@@ -793,6 +800,8 @@ def render_one(job, clip, words):
         elif clip.get("fixed_for") == span and clip.get("fixed_words") and not any(
                 roman.needs_roman(w.get("w", "")) for w in clip["fixed_words"]):
             raw = clip["fixed_words"]          # already tidied for this exact span: no second AI call
+        elif _own_captions(job):               # the Hinglish model's words, as it wrote them
+            raw = roman.words([w for w in words if clip["start"] - 1 <= w["s"] <= clip["end"] + 1])
         else:                                  # the AI couldn't listen, or the clip was moved past what it heard
             raw = [w for w in words if clip["start"] - 1 <= w["s"] <= clip["end"] + 1]
             try:
@@ -1217,15 +1226,17 @@ def _run_job(job):
     elif forcing:
         _set(job, status="running", stage="Getting the video again", progress=0.05, error=None, clips=[], done_blocks=0)
     else:
-        _set(job, status="running", stage="Getting the audio", progress=0.03, error=None, clips=[], ai={}, done_blocks=0)
+        _set(job, status="running", stage="Getting the audio", progress=0.03, error=None, clips=[], ai={}, done_blocks=0, speech_note="")
     speech = o.get("lang") if fetch_model.known(o.get("lang")) else fetch_model.DEFAULT   # the language spoken
     if not forcing:
         if speech == fetch_model.DEFAULT and not transcribe.model_ready() and not transcribe.REMOTE:
             _set(job, stage="Getting the speech model (one time, about 480 MB)")
             fetch_model.ensure()
             _set(job, stage="Getting the audio")
-        could_borrow = src["type"] == "url" and config.YT_TRANSCRIPT and media.is_youtube(src["url"])
-        if speech != fetch_model.DEFAULT and not transcribe.REMOTE and not could_borrow and fetch_model.status(speech) == "missing":
+        # (a video marked as Hinglish is always written down here: YouTube's transcript isn't borrowed for it)
+        could_borrow = src["type"] == "url" and config.YT_TRANSCRIPT and media.is_youtube(src["url"]) and not fetch_model.whisper(speech)
+        here = fetch_model.whisper(speech) or not transcribe.REMOTE
+        if speech != fetch_model.DEFAULT and here and not could_borrow and fetch_model.status(speech) == "missing":
             fetch_model.ensure(speech, start=False)      # says what to do, before any time is spent on the download
     fetch = ThreadPoolExecutor(1)
     video = None
@@ -1330,7 +1341,8 @@ def _run_job(job):
     words, tokens, model = [], 0, None
     done_blocks = 0
     yt = None
-    if src["type"] == "url" and config.YT_TRANSCRIPT and media.is_youtube(src["url"]) and not forcing:
+    if src["type"] == "url" and config.YT_TRANSCRIPT and media.is_youtube(src["url"]) and not forcing \
+            and not fetch_model.whisper(speech):
         try:
             yt = media.youtube_words(src["url"])
         except Exception:  # noqa: BLE001 - no transcript to borrow: ours is written as usual
@@ -1346,7 +1358,8 @@ def _run_job(job):
     # for the language YouTube says was spoken (English always; others once they are downloaded).
     yt_code = (yt[1].lower().split("-")[0] if yt else "")
     yt_model = yt_code if fetch_model.known(yt_code) and (yt_code == fetch_model.DEFAULT or fetch_model.ready(yt_code)) else ""
-    if not yt and not forcing and speech != fetch_model.DEFAULT and not transcribe.REMOTE and not fetch_model.ready(speech):
+    if not yt and not forcing and speech != fetch_model.DEFAULT and (fetch_model.whisper(speech) or not transcribe.REMOTE) \
+            and not fetch_model.ready(speech):
         if fetch_model.state[speech]["doing"]:
             _set(job, stage=f"Waiting for the {fetch_model.label(speech)} speech model to finish downloading")
         fetch_model.ensure(speech, start=False)      # waits for a download already running, else says what to do
@@ -1406,6 +1419,11 @@ def _run_job(job):
             hear(bi)
             hear(bi + 1)
             bw = heard.pop(bi).result()
+            if fetch_model.whisper(speech):
+                from . import whisper_engine
+                if whisper_engine.note() and whisper_engine.note() not in notes:
+                    notes.append(whisper_engine.note())
+                    _set(job, speech_note=whisper_engine.note())
         _set(job, progress=max(job["progress"], 0.14 + 0.78 * (b - lo) / max(1, hi - lo)))
         if not forcing:
             words += [dict(w, s=round(w["s"] + shift, 2), e=round(w["e"] + shift, 2)) for w in bw]
@@ -1421,7 +1439,8 @@ def _run_job(job):
         try:
             found, ai = brain.find_clips(bw, db[s0: s0 + int((b - a) / 16000) + 1], (b - a) / 16000, job["title"],
                                          job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append,
-                                         game=game, force=bool(o.get("force")), focus=o.get("focus", ""))
+                                         game=game, force=bool(o.get("force")), focus=o.get("focus", ""),
+                                         lang=job.get("lang") or "")
         except brain.NoAI as e:
             if not job["clips"]:
                 raise RuntimeError(f"No clips were made. {e}") from e

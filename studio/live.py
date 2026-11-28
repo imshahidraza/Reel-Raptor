@@ -1266,6 +1266,9 @@ def start_session(creator: dict, url=None) -> dict:
     lang = creator.get("lang") if fetch_model.known(creator.get("lang")) else fetch_model.DEFAULT
     if lang == fetch_model.DEFAULT and not transcribe.model_ready() and not transcribe.REMOTE:
         raise ValueError("Recording isn't possible on this server yet: its speech model is missing.")
+    if fetch_model.whisper(lang):
+        raise ValueError("Hinglish works for uploaded videos and video links for now, not for live recording. To record "
+                         "this creator, set the language they speak to English.")
     if not media.site_allowed(url):
         raise ValueError("Channel links must be from YouTube, Twitch or Kick.")
     if media.is_youtube(url) and media.youtube_paused():

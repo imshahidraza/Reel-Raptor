@@ -1,6 +1,7 @@
 """Speech to text with word timestamps, through sherpa-onnx: Parakeet 0.6b for English, and one model per other
 spoken language (see MODELS in fetch_model.py). Each language has its own copies of its model; one that has not
-been used for a while is put away to free the memory (English stays).
+been used for a while is put away to free the memory (English stays). Hinglish is handed to a Whisper model instead
+(studio/whisper_engine.py), always on this computer.
 
 It runs in one of two places. On this machine's processors (the default), or, when REELRAPTOR_ASR_URL is set, on a
 separate machine with a graphics card (studio/asr_worker.py), which does the same work many times faster. If that
@@ -58,6 +59,9 @@ def _pool(lang: str) -> _Pool:
 
 def unload(lang: str) -> bool:
     """Forget a language's copies (before its model is deleted). False if one is in use right now."""
+    if fetch_model.whisper(lang):
+        from . import whisper_engine
+        return whisper_engine.release(wait=False)
     with _lock:
         p = _pools.get(lang)
         if p is not None:
@@ -325,6 +329,10 @@ def transcribe(audio: np.ndarray, on_progress=None, lang: str = fetch_model.DEFA
     Speech is cut at quiet moments into 12-24 s pieces; silent pieces are skipped."""
     global _remote_down_until
     lang = lang if fetch_model.known(lang) else fetch_model.DEFAULT
+    if fetch_model.whisper(lang):
+        from . import whisper_engine
+        fetch_model.ensure(lang, start=False)
+        return whisper_engine.transcribe(audio, on_progress)
     words = []
     todo = []
     for a, b in _chunks(audio):

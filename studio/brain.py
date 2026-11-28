@@ -103,9 +103,14 @@ ARABIC_NOTE = ("- The transcript is in Arabic letters. Speakers often mix in Eng
                "words they are.\n")
 
 
-def _rules(min_len, max_len, transcript: str) -> str:
-    """The rules and the transcript, with a note about English words in Arabic letters when the speech is in Arabic script."""
-    note = ARABIC_NOTE if len(ARABIC_SCRIPT.findall(transcript)) > 40 else ""
+HINGLISH_NOTE = ("- The transcript is Hinglish: spoken Hindi written in Roman letters, with English words mixed in. Read it "
+                 "as Hindi, and write hook, title, description, hashtags and highlight_words in the same Hinglish.\n")
+
+
+def _rules(min_len, max_len, transcript: str, lang: str = "") -> str:
+    """The rules and the transcript, with a note about English words in Arabic letters when the speech is in Arabic
+    script, or about Hinglish when the video is in Hindi."""
+    note = ARABIC_NOTE if len(ARABIC_SCRIPT.findall(transcript)) > 40 else HINGLISH_NOTE if lang == "hi" else ""
     return RULES.format(min_len=min_len, max_len=max_len, transcript=transcript, language=note)
 
 
@@ -409,7 +414,7 @@ even if they are only mildly good. Still start on a full sentence and end after 
 
 
 def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=15, max_len=60, log=print, game=None,
-               force=False, focus=""):
+               force=False, focus="", lang=""):
     """The best moments of a video, picked by the AI. With force, it is asked to return its best moments instead of
     none. Raises NoAI when it could not be reached at all. `focus`: what the person clipping wants (a campaign's
     "what to look for"); `game`: the game being played, for its own rules and tags."""
@@ -432,7 +437,7 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
             continue
         prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=per_window)
                   + extra + (FORCE_NOTE.format(n=per_window) if force else "") + _focus(focus)
-                  + _rules(min_len, max_len, _fmt(chunk)))
+                  + _rules(min_len, max_len, _fmt(chunk), lang))
         if force:
             prompt = prompt.replace("Skip weak moments. Fewer strong clips beat many weak ones. Return [] if nothing is worth clipping.",
                                     "Pick the strongest moments there are, even if they are only mildly good. Never return [].")

@@ -26,7 +26,8 @@ MAX_BODY = 64 * 1024 * 1024             # about 33 minutes of sound in one reque
 MAX_PIECE = 16000 * 40                  # a piece is 12 to 24 seconds; 40 is the ceiling
 # Languages this machine has models for. Asked for another one, it says so (409) and the main server does those
 # pieces itself, so a video is never transcribed with the wrong language's model.
-LANGS = [x for x in (s.strip() for s in os.environ.get("REELRAPTOR_ASR_LANGS", "en").split(",")) if fetch_model.known(x)] or ["en"]
+LANGS = [x for x in (s.strip() for s in os.environ.get("REELRAPTOR_ASR_LANGS", "en").split(","))
+         if fetch_model.known(x) and not fetch_model.whisper(x)] or ["en"]          # Hinglish runs on the app's own computer
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 _stats = {"pieces": 0, "audio_s": 0.0, "busy_s": 0.0, "since": time.time()}

@@ -37,6 +37,8 @@ def fake_post(url, json=None, headers=None, timeout=None, **_k):  # noqa: A002
     if url.endswith(":generateContent"):
         return Reply(200, {"candidates": [{"content": {"parts": [{"text": globals()["json_text"]([CLIP])}]}}],
                            "usageMetadata": {"promptTokenCount": 100, "totalTokenCount": 130}})
+    if url.endswith("/api/chat"):
+        return Reply(200, {"message": {"content": globals()["json_text"]({"items": [CLIP]})}, "prompt_eval_count": 60, "eval_count": 15})
     if url.endswith("/chat/completions"):
         if "temperature" in json:                      # a model that refuses an extra setting: asked again without it
             return Reply(400, {"error": {"message": "temperature is not supported"}})
@@ -91,8 +93,10 @@ use("ollama")
 os.environ["REELRAPTOR_AI_KEY"] = ""
 config._kept.clear()
 check("ollama needs no key", ai.ready() and ai.label().startswith("Ollama"))
-out, _s, _w = ai.call("model-a", "hello", brain.SCHEMA)
+out, sent, wrote = ai.call("model-a", "hello", brain.SCHEMA)
 check("ollama: no key header is sent", "Authorization" not in seen[0][2] and out == [CLIP])
+check("ollama: its own address, room asked for, tokens read", seen[0][0] == "http://127.0.0.1:11434/api/chat"
+      and seen[0][1]["options"]["num_ctx"] >= 16384 and (sent, wrote) == (60, 15), str((seen[0][0], sent, wrote)))
 use("gemini")
 check("gemini without a key is not ready", not ai.ready())
 os.environ["REELRAPTOR_AI_KEY"] = "test-key-123456"
