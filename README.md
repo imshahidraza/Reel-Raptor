@@ -29,7 +29,6 @@ Built on the open-source [PeakCut](https://github.com/haziqahmedqasmi/peakcut) p
 | Version | 1.1 |
 | Speech on your own machine | English, Arabic and Hinglish (Hindi in Roman letters) |
 | Hinglish on your own machine | New. Accuracy and speed have not been measured yet. Videos only, not live recording |
-| Next | A new interface in Next.js |
 
 ## Run it on Windows 11
 
